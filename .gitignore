@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project
+backend/.venv/
+backend/media/
+backend/staticfiles/
+backend/.pytest_cache/
+node_modules/
+**/dist/
+**/coverage/
+.superpowers/
