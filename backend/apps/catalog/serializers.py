@@ -53,6 +53,8 @@ class ProductListSerializer(serializers.ModelSerializer):
     thumbnail = serializers.SerializerMethodField()
     category = CategorySerializer(read_only=True)
     brand = BrandSerializer(read_only=True)
+    rating_avg = serializers.FloatField(read_only=True, allow_null=True)
+    rating_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Product
@@ -65,6 +67,8 @@ class ProductListSerializer(serializers.ModelSerializer):
             "brand",
             "price_from",
             "thumbnail",
+            "rating_avg",
+            "rating_count",
             "is_active",
             "created_at",
         ]

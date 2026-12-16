@@ -1,4 +1,4 @@
-from django.db.models import DecimalField, OuterRef, Prefetch, Subquery
+from django.db.models import Avg, Count, DecimalField, OuterRef, Prefetch, Subquery
 from django.db.models.functions import Coalesce
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import permissions, viewsets
@@ -69,7 +69,11 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
                 ),
                 Prefetch("variants", queryset=ProductVariant.objects.order_by("id")),
             )
-            .annotate(price_from=price_from_subquery())
+            .annotate(
+                price_from=price_from_subquery(),
+                rating_avg=Avg("reviews__rating"),
+                rating_count=Count("reviews", distinct=True),
+            )
         )
 
     def filter_queryset(self, queryset):
