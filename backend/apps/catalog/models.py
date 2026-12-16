@@ -102,8 +102,13 @@ class StockMovement(models.Model):
     variant = models.ForeignKey(ProductVariant, on_delete=models.CASCADE, related_name="movements")
     delta = models.IntegerField()
     reason = models.CharField(max_length=20, choices=REASON_CHOICES)
-    # Converted to a ForeignKey("orders.OrderItem") in Task 1.6 once the orders app exists.
-    order_item = models.PositiveBigIntegerField(null=True, blank=True)
+    order_item = models.ForeignKey(
+        "orders.OrderItem",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="stock_movements",
+    )
     note = models.CharField(max_length=255, blank=True)
     created_by = models.ForeignKey(
         "accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
