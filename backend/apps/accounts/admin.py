@@ -1,16 +1,17 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from unfold.admin import ModelAdmin, TabularInline
 
 from .models import Address, User
 
 
-class AddressInline(admin.TabularInline):
+class AddressInline(TabularInline):
     model = Address
     extra = 0
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(BaseUserAdmin, ModelAdmin):
     ordering = ("email",)
     list_display = ("email", "full_name", "phone", "is_staff", "is_active")
     search_fields = ("email", "full_name")
@@ -36,7 +37,7 @@ class UserAdmin(BaseUserAdmin):
 
 
 @admin.register(Address)
-class AddressAdmin(admin.ModelAdmin):
+class AddressAdmin(ModelAdmin):
     list_display = ("recipient_name", "user", "district", "division", "is_default")
     list_filter = ("division", "is_default")
     search_fields = ("recipient_name", "phone", "district", "user__email")

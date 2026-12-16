@@ -165,6 +165,21 @@ SPECTACULAR_SETTINGS = {
 UNFOLD = {
     "SITE_TITLE": "AI Customer Support Agent",
     "SITE_HEADER": "AI Customer Support Agent",
+    "COLORS": {
+        "primary": {
+            "50": "#E3F2EC",
+            "100": "#C6E5DA",
+            "200": "#9BD2C0",
+            "300": "#6DBBA3",
+            "400": "#43A086",
+            "500": "#1F866C",
+            "600": "#0E6B57",
+            "700": "#0B5747",
+            "800": "#084338",
+            "900": "#06332B",
+            "950": "#04211C",
+        },
+    },
 }
 
 REDIS_URL = env("REDIS_URL", "redis://localhost:56379/0")
