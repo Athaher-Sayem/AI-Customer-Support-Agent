@@ -1,0 +1,11 @@
+Hello {{ order.shipping_full_name }},
+
+Your order {{ order.order_number }} status changed{% if old_status %} from {{ old_status }} to{% else %} to{% endif %} {{ order.get_status_display }}.
+
+Total: ৳{{ order.total }} | Payment status: {{ order.get_payment_status_display }}
+{% if order.courier_name %}Courier: {{ order.courier_name }}
+{% endif %}{% if order.tracking_number %}Tracking number: {{ order.tracking_number }}
+{% endif %}{% if order.estimated_delivery %}Estimated delivery: {{ order.estimated_delivery }}
+{% endif %}
+Thank you,
+AI Customer Support Agent demo store

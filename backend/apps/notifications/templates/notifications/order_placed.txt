@@ -1,0 +1,18 @@
+Hello {{ order.shipping_full_name }},
+
+Thank you for your order {{ order.order_number }}.
+
+Items:
+{% for item in order.items.all %} - {{ item.product_name }} ({{ item.variant_label }}) x {{ item.quantity }} = ৳{{ item.line_total }}
+{% endfor %}
+Subtotal: ৳{{ order.subtotal }}
+Discount: ৳{{ order.discount_total }}
+Shipping: ৳{{ order.shipping_fee }}
+Total: ৳{{ order.total }}
+
+Payment method: {{ order.get_payment_method_display }}
+{% if order.tracking_number %}Courier: {{ order.courier_name }} | Tracking: {{ order.tracking_number }}
+{% endif %}{% if order.estimated_delivery %}Estimated delivery: {{ order.estimated_delivery }}
+{% endif %}
+Thank you,
+AI Customer Support Agent demo store
