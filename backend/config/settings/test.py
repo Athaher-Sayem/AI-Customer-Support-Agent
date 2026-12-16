@@ -4,6 +4,7 @@ from pathlib import Path
 from .dev import *  # noqa: F401,F403
 
 DEBUG = False
+SECRET_KEY = "test-insecure-secret-key-with-at-least-32-bytes"
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 CACHES = {
