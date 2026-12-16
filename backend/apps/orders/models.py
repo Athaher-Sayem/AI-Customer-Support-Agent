@@ -4,6 +4,43 @@ from django.conf import settings
 from django.db import models
 
 
+class Coupon(models.Model):
+    DISCOUNT_TYPES = [("percent", "Percent"), ("fixed", "Fixed")]
+
+    code = models.CharField(max_length=40, unique=True)
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_TYPES)
+    value = models.DecimalField(max_digits=10, decimal_places=2)
+    min_order_amount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    valid_from = models.DateTimeField()
+    valid_until = models.DateTimeField()
+    max_uses = models.PositiveIntegerField(null=True, blank=True)
+    used_count = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.code
+
+
+class ShippingZone(models.Model):
+    name = models.CharField(max_length=100)
+    areas = models.JSONField(default=list)
+    fee = models.DecimalField(max_digits=10, decimal_places=2)
+    free_shipping_threshold = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["id"]
+
+    def __str__(self):
+        return self.name
+
+
 class OrderSequence(models.Model):
     year = models.IntegerField(primary_key=True)
     last_value = models.PositiveIntegerField(default=0)
@@ -63,6 +100,9 @@ class Order(models.Model):
     discount_total = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
     shipping_fee = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
     total = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    coupon = models.ForeignKey(
+        "orders.Coupon", null=True, blank=True, on_delete=models.SET_NULL, related_name="orders"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
