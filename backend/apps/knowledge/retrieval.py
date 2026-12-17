@@ -45,8 +45,9 @@ def keyword_search(business, query: str, *, limit: int = KEYWORD_CANDIDATES):
     search_vector = SearchVector("text", config="simple")
     return list(
         Chunk.objects.for_business(business)
+        .annotate(text_vector=search_vector)
+        .filter(text_vector=search_query)
         .annotate(rank=SearchRank(search_vector, search_query))
-        .filter(rank__gt=0)
         .order_by("-rank", "id")[:limit]
     )
 
