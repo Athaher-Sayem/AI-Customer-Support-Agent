@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.tenants",
     "apps.knowledge",
+    "apps.chat",
 ]
 
 MIDDLEWARE = [
