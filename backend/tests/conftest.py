@@ -1,4 +1,6 @@
+import hashlib
 import json
+import math
 
 import pytest
 from rest_framework.test import APIClient
@@ -85,3 +87,42 @@ def fake_llm(monkeypatch):
         return fake
 
     return install
+
+
+class FakeEmbedder:
+    def __init__(self, default_dim=None):
+        from django.conf import settings as django_settings
+
+        self.dim = int(default_dim or django_settings.EMBEDDING_DIM)
+        self.explicit: dict[str, list[float]] = {}
+
+    def set(self, text, vector):
+        self.explicit[text] = list(vector)
+
+    def set_group(self, texts, vector):
+        for text in texts:
+            self.explicit[text] = list(vector)
+
+    def _hash_vector(self, text):
+        digest = hashlib.sha256(text.encode("utf-8")).digest()
+        raw = [((digest[i % len(digest)] / 255.0) * 2 - 1) for i in range(self.dim)]
+        norm = math.sqrt(sum(value * value for value in raw)) or 1.0
+        return [value / norm for value in raw]
+
+    def _vector(self, text):
+        if text in self.explicit:
+            return list(self.explicit[text])
+        return self._hash_vector(text)
+
+    def embed_texts(self, texts):
+        return [self._vector(text) for text in texts]
+
+    def embed_query(self, text):
+        return self._vector(text)
+
+
+@pytest.fixture
+def fake_embeddings(monkeypatch):
+    embedder = FakeEmbedder()
+    monkeypatch.setattr("apps.common.embeddings.get_embedding_client", lambda: embedder)
+    return embedder
