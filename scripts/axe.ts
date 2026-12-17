@@ -4,7 +4,14 @@ import { chromium, type Page } from "@playwright/test";
 const BASE = process.env.DASHBOARD_URL || "http://localhost:4173";
 const EMAIL = process.env.DEMO_OWNER_EMAIL || "owner@demo.local";
 const PASSWORD = process.env.DEMO_OWNER_PASSWORD || "demo-pass-1234";
-const ROUTES = ["/", "/inbox", "/knowledge-gaps", "/knowledge", "/analytics"];
+const ROUTES = [
+  "/",
+  "/inbox",
+  "/knowledge-gaps",
+  "/knowledge",
+  "/analytics",
+  "/connections",
+];
 
 async function login(page: Page) {
   await page.goto(`${BASE}/login`, { waitUntil: "networkidle" });
@@ -49,6 +56,24 @@ async function main() {
             console.error(
               `[${lang}/${theme}/${viewport.width}${route}] ${violation.impact}: ${violation.id} — ${violation.help} (${violation.nodes.length} nodes)`,
             );
+          }
+          if (route === "/connections") {
+            const review = page
+              .getByRole("button", { name: /Review mapping|ম্যাপিং যাচাই/ })
+              .first();
+            if ((await review.count()) > 0) {
+              await review.click();
+              await page.waitForTimeout(700);
+              const wizardResults = await new AxeBuilder({ page }).analyze();
+              for (const violation of wizardResults.violations.filter(
+                (v) => v.impact === "serious" || v.impact === "critical",
+              )) {
+                violations += 1;
+                console.error(
+                  `[${lang}/${theme}/${viewport.width}${route}#mapping] ${violation.impact}: ${violation.id} — ${violation.help} (${violation.nodes.length} nodes)`,
+                );
+              }
+            }
           }
         }
         await context.close();

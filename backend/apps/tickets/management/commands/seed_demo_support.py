@@ -1,3 +1,4 @@
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.chat.messages import canned
@@ -16,6 +17,7 @@ class Command(BaseCommand):
         business = Business.objects.filter(slug="demo-store", is_demo_store=True).first()
         if business is None:
             raise CommandError("Run `python manage.py seed_demo_store` first.")
+        call_command("seed_demo_connection")
         if Ticket.objects.for_business(business).exists():
             self.stdout.write("Demo support data already seeded; nothing to do.")
             return

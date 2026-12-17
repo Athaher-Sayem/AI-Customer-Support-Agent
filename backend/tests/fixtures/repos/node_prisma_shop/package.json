@@ -1,0 +1,12 @@
+{
+  "name": "node-prisma-shop",
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "^4.19.2",
+    "@prisma/client": "^5.14.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "prisma": "^5.14.0"
+  }
+}

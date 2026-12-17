@@ -25,6 +25,20 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: asc
+          MYSQL_USER: asc
+          MYSQL_PASSWORD: asc_dev_password
+          MYSQL_ROOT_PASSWORD: root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uasc -pasc_dev_password"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
       redis:
         image: redis:7-alpine
         ports:
@@ -43,6 +57,8 @@ jobs:
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
       REDIS_URL: redis://localhost:6379/0
+      TEST_MYSQL_URL: mysql+pymysql://asc:asc_dev_password@127.0.0.1:3306/asc
+      FIELD_ENCRYPTION_KEY: tBAnYKzCUUSqq-gpaAOSt7pu2Ey9IREYkj5NPbqQXkk=
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,3 +78,27 @@ jobs:
           python manage.py makemigrations --check --dry-run
       - name: Tests
         run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: Design token gates
+        run: |
+          node scripts/check_tokens.mjs
+          python scripts/check_contrast.py
+      - name: Dashboard lint, types, tests, build
+        run: |
+          npm run lint --workspace dashboard
+          npm run typecheck --workspace dashboard
+          npm run test --workspace dashboard
+          npm run build --workspace dashboard

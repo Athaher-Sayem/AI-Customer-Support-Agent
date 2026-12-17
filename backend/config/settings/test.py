@@ -5,6 +5,7 @@ from .dev import *  # noqa: F401,F403
 
 DEBUG = False
 SECRET_KEY = "test-insecure-secret-key-with-at-least-32-bytes"
+FIELD_ENCRYPTION_KEY = "tBAnYKzCUUSqq-gpaAOSt7pu2Ey9IREYkj5NPbqQXkk="
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 CACHES = {

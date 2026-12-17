@@ -85,6 +85,8 @@ def should_escalate(conversation, text: str, result) -> tuple[str, str] | None:
     if _matches_sensitive_topic(text):
         return ("sensitive_topic", "high")
     tool_flags = getattr(result, "tool_flags", set()) or set()
+    if "connector_error" in tool_flags:
+        return ("other", "high")
     if (conversation.failed_attempts or 0) >= 5 or "lockout" in tool_flags:
         return ("verification_lockout", "high")
     if _negative_sentiment(text):

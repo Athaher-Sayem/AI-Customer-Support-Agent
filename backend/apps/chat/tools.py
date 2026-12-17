@@ -4,7 +4,14 @@ from dataclasses import dataclass, field
 
 from apps.common.utils import format_bdt, mask_email, mask_phone, normalize_bd_phone
 
-from .connectors.base import BaseConnector, CustomerRef, OrderInfo, ProductInfo
+from .connectors.base import (
+    BaseConnector,
+    ConnectorUnavailable,
+    CustomerRef,
+    MappingDriftError,
+    OrderInfo,
+    ProductInfo,
+)
 from .models import Conversation, ToolCallLog
 from .order_status import build_order_card, status_meta
 
@@ -327,7 +334,17 @@ def execute_tool(name: str, arguments: dict | None, ctx: ToolContext) -> ToolRes
     if handler is None:
         result = _error("unknown_tool")
     else:
-        result = handler(args, ctx)
+        try:
+            result = handler(args, ctx)
+        except (ConnectorUnavailable, MappingDriftError):
+            result = ToolResult(
+                {
+                    "error": "connector_unavailable",
+                    "message": "The store data source is unavailable right now.",
+                },
+                [],
+                {"connector_error"},
+            )
     ToolCallLog.objects.create(
         conversation=ctx.conversation,
         tool_name=str(name)[:50],

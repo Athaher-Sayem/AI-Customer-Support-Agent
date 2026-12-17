@@ -11,6 +11,8 @@ const SCREENS = [
   { name: "knowledge-gaps", path: "/knowledge-gaps" },
   { name: "knowledge", path: "/knowledge" },
   { name: "analytics", path: "/analytics" },
+  { name: "connections", path: "/connections" },
+  { name: "connection-mapping", path: "/connections" },
 ];
 const VIEWPORTS = [
   { width: 375, height: 812 },
@@ -43,6 +45,17 @@ async function prepareScreen(page: Page, name: string) {
   }
   if (name === "analytics") {
     await page.waitForTimeout(800);
+  }
+  if (name === "connection-mapping") {
+    const review = page.getByRole("button", { name: /Review mapping|ম্যাপিং যাচাই|Go live|লাইভ করুন/ }).first();
+    if ((await review.count()) > 0) {
+      await review.click();
+      await page.waitForTimeout(900);
+    } else {
+      const connect = page.getByRole("button", { name: /Connect a repository|রিপোজিটরি যুক্ত করুন/ }).first();
+      if ((await connect.count()) > 0) await connect.click();
+      await page.waitForTimeout(300);
+    }
   }
 }
 

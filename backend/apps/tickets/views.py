@@ -302,7 +302,11 @@ class OverviewView(APIView):
         meta = business.onboarding_meta or {}
         documents_ready = Document.objects.for_business(business).filter(status="ready").count()
         faqs_exist = FAQEntry.objects.for_business(business).filter(is_active=True).exists()
-        has_confirmed_connection = False
+        from apps.ingestion.models import DataSourceConnection
+
+        has_confirmed_connection = (
+            DataSourceConnection.objects.for_business(business).filter(status="confirmed").exists()
+        )
         checklist = [
             {"key": "add_knowledge", "done": documents_ready > 0 or faqs_exist},
             {"key": "connect_store", "done": has_confirmed_connection},

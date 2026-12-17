@@ -46,6 +46,14 @@ class ProductInfo:
     in_stock: bool | None = None
 
 
+class ConnectorUnavailable(Exception):
+    """The store data source could not be queried safely."""
+
+
+class MappingDriftError(Exception):
+    """A confirmed mapping no longer matches the canonical schema."""
+
+
 class BaseConnector(ABC):
     @abstractmethod
     def get_order(self, order_ref: str) -> OrderInfo | None: ...
