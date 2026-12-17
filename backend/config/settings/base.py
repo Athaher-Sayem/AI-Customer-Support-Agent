@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.reviews",
     "apps.notifications",
     "apps.tenants",
+    "apps.knowledge",
 ]
 
 MIDDLEWARE = [
