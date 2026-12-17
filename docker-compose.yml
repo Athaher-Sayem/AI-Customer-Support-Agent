@@ -27,5 +27,94 @@ services:
       timeout: 3s
       retries: 10
 
+  backend:
+    build: ./backend
+    environment: &backend_env
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-insecure-change-me}
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      DJANGO_SECURE_COOKIES: ${DJANGO_SECURE_COOKIES:-false}
+      DJANGO_SSL_REDIRECT: "false"
+      POSTGRES_DB: ${POSTGRES_DB:-asc}
+      POSTGRES_USER: ${POSTGRES_USER:-asc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-asc_dev_password}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://opencode.ai/inference/go/openai/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-v4.1-flash}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-api}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-1024}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:8080/app/}
+      LEADS_NOTIFY_EMAIL: ${LEADS_NOTIFY_EMAIL:-owner@demo.local}
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    volumes:
+      - media:/app/media
+      - backend_data:/app/data
+    ports:
+      - "${BACKEND_PORT:-8001}:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8001/api/health/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "config", "worker", "-l", "info"]
+    environment: *backend_env
+    volumes:
+      - media:/app/media
+      - backend_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    build: ./backend
+    command: ["celery", "-A", "config", "beat", "-l", "info"]
+    environment: *backend_env
+    volumes:
+      - media:/app/media
+      - backend_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+        VITE_WIDGET_KEY: ${VITE_WIDGET_KEY:-}
+        VITE_WIDGET_URL: ${VITE_WIDGET_URL:-/widget.js}
+        VITE_SITE_URL: ${VITE_SITE_URL:-http://localhost:8080}
+    ports:
+      - "${NGINX_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
   pgdata:
+  media:
+  backend_data:

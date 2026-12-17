@@ -11,6 +11,7 @@ const ROUTES = [
   "/knowledge",
   "/analytics",
   "/connections",
+  "/settings",
 ];
 
 async function login(page: Page) {

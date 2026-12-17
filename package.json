@@ -12,6 +12,9 @@
     "check:tokens": "node scripts/check_tokens.mjs",
     "screenshots": "tsx scripts/screenshots.ts",
     "axe": "tsx scripts/axe.ts",
+    "size": "node widget/scripts/check-size.mjs",
+    "lighthouse": "node scripts/lighthouse-check.mjs",
+    "og": "node scripts/make-og.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
@@ -21,3 +24,4 @@
     "typescript": "^5.7.0"
   }
 }
+

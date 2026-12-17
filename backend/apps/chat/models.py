@@ -1,8 +1,14 @@
 import uuid
+from datetime import timedelta
 
 from django.db import models
+from django.utils import timezone
 
 from apps.common.scoping import BusinessScopedModel
+
+
+def default_session_expiry():
+    return timezone.now() + timedelta(hours=24)
 
 
 class Conversation(BusinessScopedModel):
@@ -15,6 +21,7 @@ class Conversation(BusinessScopedModel):
 
     public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     session_token_hash = models.CharField(max_length=64, blank=True, default="")
+    session_expires_at = models.DateTimeField(default=default_session_expiry)
     status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="bot")
     language = models.CharField(max_length=10, default="en")
     failed_attempts = models.PositiveSmallIntegerField(default=0)

@@ -1,0 +1,12 @@
+New demo booking for AI Customer Support Agent
+
+Name: {{ lead.name }}
+Business: {{ lead.business_name }}
+Phone: {{ lead.phone }}
+Email: {{ lead.email }}
+Language: {{ lead.language }}
+Source: {{ lead.source }}
+Created: {{ lead.created_at }}
+
+Message:
+{{ lead.message }}

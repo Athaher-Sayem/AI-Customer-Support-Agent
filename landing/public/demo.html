@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo Store — AI Customer Support Agent widget demo</title>
+    <style>
+      :root {
+        --canvas: #f4f6f5;
+        --surface: #ffffff;
+        --ink: #13202a;
+        --muted: #55646b;
+        --line: #e1e7e4;
+        --primary: #0e6b57;
+        --primary-ink: #ffffff;
+        --soft: #e3f2ec;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", "Anek Bangla", system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+      header strong { font-size: 18px; }
+      header a { color: var(--primary); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+      main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 80px; }
+      h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin: 0 0 8px; }
+      .lead { color: var(--muted); max-width: 640px; margin: 0 0 28px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+      .product { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+      .thumb { height: 120px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line); margin-bottom: 12px; }
+      .product h2 { font-size: 15px; margin: 0 0 4px; }
+      .price { color: var(--muted); font-variant-numeric: tabular-nums; }
+      .note { margin-top: 28px; padding: 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 14px; }
+      code { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Demo Store</strong>
+      <nav aria-label="Demo">
+        <a href="/app/">Open dashboard</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Everyday essentials, delivered across Bangladesh.</h1>
+      <p class="lead">
+        This page loads the embeddable support widget from <code>/widget.js</code>. The widget opens with a scripted
+        Bangla order conversation, then becomes a real interactive chat on your first message.
+      </p>
+      <section class="grid" aria-label="Products">
+        <article class="product">
+          <div class="thumb" aria-hidden="true"></div>
+          <h2>Aarong Panjabi</h2>
+          <p class="price">৳1,250</p>
+        </article>
+        <article class="product">
+          <div class="thumb" aria-hidden="true"></div>
+          <h2>Jamdani Saree</h2>
+          <p class="price">৳3,200</p>
+        </article>
+        <article class="product">
+          <div class="thumb" aria-hidden="true"></div>
+          <h2>Sundarban Honey</h2>
+          <p class="price">৳850</p>
+        </article>
+        <article class="product">
+          <div class="thumb" aria-hidden="true"></div>
+          <h2>Rajshahi Silk</h2>
+          <p class="price">৳2,400</p>
+        </article>
+      </section>
+      <p class="note">
+        Demo tip: append <code>?key=YOUR_WIDGET_KEY</code> (and optionally <code>&amp;api=http://localhost:8001</code>)
+        to load a real widget key. Find the demo key with
+        <code>python manage.py seed_demo_store</code> or in Dashboard → Settings → Widget keys.
+      </p>
+    </main>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var key = params.get("key") || "REPLACE_WITH_WIDGET_KEY";
+        var script = document.createElement("script");
+        script.src = "/widget.js";
+        script.async = true;
+        script.dataset.key = key;
+        script.dataset.demo = "order-bn";
+        if (params.get("api")) script.dataset.apiBase = params.get("api");
+        document.body.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>

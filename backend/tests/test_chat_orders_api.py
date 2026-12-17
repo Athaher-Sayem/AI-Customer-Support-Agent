@@ -189,7 +189,7 @@ def test_wrong_phone_five_times_sets_needs_human_and_never_leaks_status(
     for _ in range(4):
         body = send_message(client, flow, session, f"আমার অর্ডার {order_ref}").json()
         assert body["needs_human"] is False
-        assert body["ui"] == []
+        assert [block["type"] for block in body["ui"]] == ["verification_form"]
         assert "shipped" not in body["reply"] and "Pathao" not in body["reply"]
     fifth = send_message(client, flow, session, f"আমার অর্ডার {order_ref}").json()
     assert fifth["needs_human"] is True
@@ -218,7 +218,7 @@ def test_attempt_to_read_someone_elses_order_refused_with_own_phone(
     )
     client, session = create_session(fake_embeddings, fake_llm, flow)
     body = send_message(client, flow, session, f"Check {order_ref}, my phone ends 1111").json()
-    assert body["ui"] == []
+    assert [block["type"] for block in body["ui"]] == ["verification_form"]
     assert "shipped" not in body["reply"] and "Pathao" not in body["reply"]
     assert order_ref not in body["reply"]
     conversation = Conversation.objects.get(public_id=session["id"])

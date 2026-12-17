@@ -13,6 +13,7 @@ const SCREENS = [
   { name: "analytics", path: "/analytics" },
   { name: "connections", path: "/connections" },
   { name: "connection-mapping", path: "/connections" },
+  { name: "settings", path: "/settings" },
 ];
 const VIEWPORTS = [
   { width: 375, height: 812 },

@@ -165,7 +165,7 @@ def test_wrong_verification_returns_no_data_and_increments_failed_attempts(
         ]
     )
     result = answer_question(conversation, f"Check {order.order_number}", history=[])
-    assert result.ui == []
+    assert [block["type"] for block in result.ui] == ["verification_form"]
     assert "shipped" not in result.reply and "Pathao" not in result.reply
     assert result.needs_human is False
     conversation.refresh_from_db()

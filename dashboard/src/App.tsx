@@ -9,8 +9,8 @@ import InboxPage from "@/pages/InboxPage";
 import KnowledgeGapsPage from "@/pages/KnowledgeGapsPage";
 import KnowledgePage from "@/pages/KnowledgePage";
 import AnalyticsPage from "@/pages/AnalyticsPage";
-import PlaceholderPage from "@/pages/PlaceholderPage";
 import ConnectionsPage from "@/features/connections/ConnectionsPage";
+import SettingsPage from "@/features/settings/SettingsPage";
 
 function ProtectedLayout() {
   const { user, loading } = useAuth();
@@ -41,10 +41,7 @@ export default function App() {
         <Route path="knowledge-gaps" element={<KnowledgeGapsPage />} />
         <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="connections" element={<ConnectionsPage />} />
-        <Route
-          path="settings"
-          element={<PlaceholderPage titleKey="settings" bodyKey="settingsPlaceholder" />}
-        />
+        <Route path="settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

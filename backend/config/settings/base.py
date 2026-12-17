@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from corsheaders.defaults import default_headers as cors_default_headers
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -62,6 +63,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -137,8 +139,11 @@ DASHBOARD_URL = env("DASHBOARD_URL", "http://localhost:5173")
 
 CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS",
-    "http://localhost:5173,http://localhost:5174,http://localhost:5175",
+    "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:4174,http://localhost:8080",
 )
+CORS_URLS_REGEX = r"^/api/v1/chat/.*$|^/api/v1/public/leads/$"
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_HEADERS = (*cors_default_headers, "x-widget-key", "x-session-token")
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
@@ -153,6 +158,15 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_RATES": {
+        "widget_session": "20/min",
+        "widget_ip": "120/min",
+        "widget_key": "120/min",
+        "chat_message": "30/min",
+        "feedback": "60/min",
+        "csat": "10/min",
+        "leads": "5/hour",
+    },
 }
 
 SIMPLE_JWT = {

@@ -102,3 +102,22 @@ class WidgetKey(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.business})"
+
+
+class Lead(models.Model):
+    LANGUAGE_CHOICES = [("en", "English"), ("bn", "Bangla")]
+
+    name = models.CharField(max_length=150)
+    business_name = models.CharField(max_length=150)
+    phone = models.CharField(max_length=32)
+    email = models.EmailField()
+    message = models.TextField(blank=True)
+    language = models.CharField(max_length=8, choices=LANGUAGE_CHOICES, default="en")
+    source = models.CharField(max_length=32, default="landing")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.name} @ {self.business_name}"

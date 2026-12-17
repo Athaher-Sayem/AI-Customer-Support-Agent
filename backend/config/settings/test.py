@@ -3,6 +3,13 @@ from pathlib import Path
 
 from .dev import *  # noqa: F401,F403
 
+REST_FRAMEWORK = {
+    **REST_FRAMEWORK,  # noqa: F405
+    "DEFAULT_THROTTLE_RATES": {
+        key: "100000/min" for key in REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]  # noqa: F405
+    },
+}
+
 DEBUG = False
 SECRET_KEY = "test-insecure-secret-key-with-at-least-32-bytes"
 FIELD_ENCRYPTION_KEY = "tBAnYKzCUUSqq-gpaAOSt7pu2Ey9IREYkj5NPbqQXkk="

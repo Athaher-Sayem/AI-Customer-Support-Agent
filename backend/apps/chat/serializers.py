@@ -12,6 +12,15 @@ class SendMessageSerializer(serializers.Serializer):
     text = serializers.CharField(trim_whitespace=True, min_length=1, max_length=4000)
 
 
+class FeedbackSerializer(serializers.Serializer):
+    rating = serializers.ChoiceField(choices=["up", "down"])
+
+
+class CsatSerializer(serializers.Serializer):
+    score = serializers.IntegerField(min_value=1, max_value=5)
+    comment = serializers.CharField(max_length=2000, required=False, allow_blank=True, default="")
+
+
 class MessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Message

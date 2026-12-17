@@ -102,3 +102,13 @@ jobs:
           npm run typecheck --workspace dashboard
           npm run test --workspace dashboard
           npm run build --workspace dashboard
+          npm run lint --workspace widget
+          npm run typecheck --workspace widget
+          npm run test --workspace widget
+          npm run build --workspace widget
+          npm run size --workspace widget
+          npm run lint --workspace landing
+          npm run typecheck --workspace landing
+          npm run test --workspace landing
+          npm run build --workspace landing
+

@@ -131,7 +131,8 @@ def test_wrong_phone_returns_generic_failure_and_increments_attempts(order_env):
     )
     assert result.content["verified"] is False
     assert "verification_failed" in result.flags
-    assert result.ui == []
+    assert [block["type"] for block in result.ui] == ["verification_form"]
+    assert result.ui[0]["order_ref"] == order.order_number
     blob = json.dumps(result.content)
     assert "shipped" not in blob and "PTH-1001" not in blob
     order_env["conversation"].refresh_from_db()
@@ -175,6 +176,7 @@ def test_missing_verification_factor_asks_without_attempt(order_env):
         "get_order_status", {"order_ref": order_env["order"].order_number}, order_env["ctx"]
     )
     assert result.content.get("needs_verification") is True
+    assert [block["type"] for block in result.ui] == ["verification_form"]
     assert result.flags == set()
     order_env["conversation"].refresh_from_db()
     assert order_env["conversation"].failed_attempts == 0
@@ -201,7 +203,7 @@ def test_other_customers_order_with_own_phone_is_refused(order_env):
         order_env["ctx"],
     )
     assert result.content["verified"] is False
-    assert result.ui == []
+    assert [block["type"] for block in result.ui] == ["verification_form"]
     blob = json.dumps(result.content)
     assert "shipped" not in blob and "2060" not in blob and "Pathao" not in blob
     assert "ORD-" not in blob or order_env["order"].order_number not in blob

@@ -1,6 +1,7 @@
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from pgvector.django import HnswIndex, VectorField
@@ -113,3 +114,34 @@ class UnansweredQuestion(BusinessScopedModel):
 
     def __str__(self):
         return f"{self.question[:50]} (x{self.count})"
+
+
+class CSATRating(BusinessScopedModel):
+    conversation = models.ForeignKey(
+        "chat.Conversation", on_delete=models.CASCADE, related_name="csat_ratings"
+    )
+    ticket = models.ForeignKey(
+        "tickets.Ticket",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="csat_ratings",
+    )
+    score = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["conversation", "ticket"],
+                condition=models.Q(ticket__isnull=False),
+                name="uniq_csat_conversation_ticket",
+            )
+        ]
+
+    def __str__(self):
+        return f"CSAT {self.score}/5 for conversation {self.conversation_id}"

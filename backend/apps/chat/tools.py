@@ -159,6 +159,10 @@ def _invalid_phone_or_email_args(arguments: dict) -> bool:
     return False
 
 
+def _verification_form(order_ref: str) -> dict:
+    return {"type": "verification_form", "order_ref": order_ref}
+
+
 def _get_order_status(arguments: dict, ctx: ToolContext) -> ToolResult:
     order_ref = str(arguments.get("order_ref") or "").strip()
     if not order_ref or _invalid_phone_or_email_args(arguments):
@@ -185,7 +189,7 @@ def _get_order_status(arguments: dict, ctx: ToolContext) -> ToolResult:
                     "or the email address on the order."
                 ),
             },
-            [],
+            [{"type": "verification_form", "order_ref": order_ref}],
             set(),
         )
 
@@ -218,7 +222,8 @@ def _get_order_status(arguments: dict, ctx: ToolContext) -> ToolResult:
     else:
         content = {"verified": False, "message": VERIFICATION_FAILED_MESSAGE}
     conversation.save(update_fields=["failed_attempts", "updated_at"])
-    return ToolResult(content, [], flags)
+    ui = [] if "lockout" in flags else [_verification_form(order_ref)]
+    return ToolResult(content, ui, flags)
 
 
 def _track_order(arguments: dict, ctx: ToolContext) -> ToolResult:

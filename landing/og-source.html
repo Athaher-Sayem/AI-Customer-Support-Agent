@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 64px;
+        background: #F4F6F5;
+        color: #13202A;
+        font-family: "Plus Jakarta Sans", "Anek Bangla", system-ui, sans-serif;
+      }
+      .badge {
+        display: inline-block;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: #E3F2EC;
+        color: #0E6B57;
+        font-size: 22px;
+        font-weight: 600;
+      }
+      h1 { margin: 24px 0 0; font-size: 62px; line-height: 1.08; letter-spacing: -0.02em; max-width: 980px; }
+      p { margin: 20px 0 0; font-size: 26px; line-height: 1.5; color: #55646B; max-width: 920px; }
+      .row { display: flex; align-items: center; justify-content: space-between; }
+      .brand { font-size: 26px; font-weight: 700; color: #0E6B57; }
+      .dots { display: flex; gap: 10px; }
+      .dots span { width: 16px; height: 16px; border-radius: 999px; background: #0E6B57; opacity: 0.25; }
+      .dots span:first-child { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div>
+      <span class="badge">Bangla · English · Banglish</span>
+      <h1>Answer every customer in Bangla and English, day and night.</h1>
+      <p>Grounded answers, verified order tracking and human handoff — connected to your repo and read-only database.</p>
+    </div>
+    <div class="row">
+      <span class="brand">AI Customer Support Agent</span>
+      <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+    </div>
+  </body>
+</html>

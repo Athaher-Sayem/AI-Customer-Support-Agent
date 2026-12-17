@@ -205,4 +205,38 @@ Pipeline statuses: `pending → cloning → detecting → extracting → [intros
 
 Security test suite: `backend/tests/test_ingestion_security.py` (SSRF/URL allowlist, clone limits, no execution, encrypted-at-rest/not logged, tenant isolation, PII masking, table allowlist, bound parameters, audit events, schema-only LLM prompt).
 
+---
+
+# Phase 6 — Widget config, feedback/CSAT, public leads and settings APIs
+
+### Public widget endpoints (`/api/v1/chat/`, header `X-Widget-Key` + session token where noted)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/chat/widget-config/` | Cached 300 s. `{business:{name,logo_url}, brand_color, greeting:{en,bn}, quick_replies:{en,bn}, suggested_questions:{en,bn}, default_language, supported_languages, launcher_position, launcher_shape, powered_by, is_open, outside_hours_message:{en,bn}, poll_interval_seconds:3}`. Origin must match the key's `allowed_domains` (exact or subdomain; empty list allows all). |
+| POST | `/chat/sessions/` | Throttled (`widget_session` 20/min per IP, `widget_key` 120/min). Session token expires 24 h after issue; re-issuing resets expiry. |
+| POST/GET | `/chat/sessions/{id}/messages/` | POST throttled (`widget_ip`, `widget_key`, `chat_message` 30/min per session). Poll response adds `csat_requested: bool` (latest ticket resolved/closed and no CSAT yet). UI blocks now include `verification_form: {type, order_ref}` on failed or incomplete verification. |
+| POST | `/chat/messages/{id}/feedback/` | `{rating: "up"\|"down"}`; bot messages only; thumbs-down records the preceding customer question via `record_unanswered` once per message (idempotent); response `{id, feedback}`. |
+| POST | `/chat/sessions/{id}/csat/` | `{score: 1..5, comment?}`; requires latest ticket `resolved`/`closed` (400 otherwise); duplicate for the same ticket → 409; returns `201 {id, score, ticket_id}`. |
+| GET | `/api/v1/public/leads/` | See below. |
+
+Errors: unknown/inactive key → 403; disallowed origin → 403 `{"detail": "Origin not allowed"}`; invalid/expired session token → 403; throttled → 429. CORS is restricted by URL regex to `/api/v1/chat/*` and `/api/v1/public/leads/` (credentials not used; `X-Widget-Key`, `X-Session-Token` allowed).
+
+### Public leads
+
+`POST /api/v1/public/leads/` (AllowAny, throttled `leads` 5/hour per IP) body `{name, business_name, phone, email, message?, language?: "en"|"bn", website?}`. Validates BD mobile (`^(?:\+?88)?01[3-9]\d{8}$`) and email. Non-empty honeypot `website` → `201 {id: null}` without saving or emailing. Otherwise saves `Lead` and emails `LEADS_NOTIFY_EMAIL` (fallback `DEFAULT_FROM_EMAIL`) with subject `New demo booking: {business_name}` via Celery `send_lead_email_task` on commit.
+
+### Dashboard settings (`/api/v1/dashboard/settings/...`; GET member, PATCH/POST owner)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET/PATCH | `settings/widget/` | `brand_color` (hex; contrast guard: max contrast vs white/dark ink ≥ 4.5 else 400 `brand_color` message), `widget_greeting_en`, `widget_greeting_bn`, `quick_replies` (`{en:[..],bn:[..]}` max 6 non-empty strings each, merged per language), `launcher_position`, `launcher_shape`, `powered_by`; clears widget-config cache for every key of the business |
+| POST | `settings/logo/` | multipart `logo`: PNG/JPG/WebP, ≤ 512 KB, Pillow-verified; saves under `media/logos/{business_id}/` and updates `Business.logo_url` |
+| GET/PATCH | `settings/business/` | `name`, `name_bn`, `escalation_email`, `business_hours` (`{}` or `{days: unique ints 0..6 non-empty, open/close "HH:MM"}`), `supported_languages` (non-empty subset of en/bn), `default_language` (must be supported) |
+| GET | `settings/widget-keys/` | `[{id, name, public_key, is_active, allowed_domains, created_at}]` |
+| PATCH | `settings/widget-keys/{id}/` | `{allowed_domains: [...]}` lowercase-validated domains; clears widget-config cache |
+| POST | `settings/widget-keys/{id}/rotate/` | Deactivates old key (old key → 403 immediately), creates new active key with the same allowed domains, returns it |
+
+`GET /api/health/` now checks `SELECT 1` and cache set/get: `200 {"status":"ok","db":"ok","cache":"ok"}`, cache failure alone stays 200 with `"cache":"degraded"`, DB failure → `503 {"status":"unavailable","db":"error","cache":...}` without leaking exception details. Tests: `tests/test_widget_config.py`, `test_feedback_csat_leads.py`, `test_settings_api.py`, `test_health.py`, `test_prod_settings.py`.
+
 
