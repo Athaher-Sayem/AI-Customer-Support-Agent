@@ -75,7 +75,7 @@ class SessionMessagesView(PublicChatView):
                 "confidence": result.confidence,
                 "needs_human": result.needs_human,
                 "ticket_id": getattr(result, "ticket_id", None),
-                "message_id": bot_message.id,
+                "message_id": bot_message.id if bot_message is not None else None,
                 "ui": result.ui,
             }
         )

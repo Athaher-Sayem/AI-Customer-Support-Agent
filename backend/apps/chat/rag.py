@@ -44,6 +44,7 @@ class RAGResult:
     used_tool: bool = False
     tool_mode_used: str = "native"
     ticket_id: int | None = None
+    llm_unavailable: bool = False
 
 
 def _reply_language(answer_language: str | None, detected_language: str) -> str:
@@ -97,6 +98,7 @@ def _escalation(
         tool_flags=set(tool_flags or set()),
         used_tool=used_tool,
         tool_mode_used=tool_mode_used,
+        llm_unavailable=(canned_key == "LLM_UNAVAILABLE_REPLY"),
     )
 
 

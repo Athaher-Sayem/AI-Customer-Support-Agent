@@ -282,4 +282,4 @@ def test_business_a_retrieval_never_returns_b_answers(
     assert fake.calls == []
     assert body["needs_human"] is True
     assert body["sources"] == []
-    assert body["reply"] == canned("UNANSWERABLE_REPLY", "en")
+    assert body["reply"] == canned("ESCALATION_REPLY", "en")
