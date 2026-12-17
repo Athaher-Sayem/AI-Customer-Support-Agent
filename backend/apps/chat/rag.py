@@ -8,12 +8,26 @@ from apps.common.llm import (
     LLMOutputError,
     LLMRequestError,
 )
-from apps.knowledge.retrieval import RetrievedChunk, hybrid_search
+from apps.knowledge.retrieval import RetrievedChunk
 
 from .language import detect_script_language
 from .messages import canned
 from .prompts import rag_system_prompt
 from .schemas import AgentAnswer
+
+__all__ = [
+    "RAGResult",
+    "answer_question",
+    "rag_system_prompt",
+    "detect_script_language",
+    "llm_module",
+    "LLMNotConfiguredError",
+    "LLMOutputError",
+    "LLMRequestError",
+    "RetrievedChunk",
+    "settings",
+    "canned",
+]
 
 
 @dataclass
@@ -26,6 +40,10 @@ class RAGResult:
     answerable: bool | None
     ui: list[dict] = field(default_factory=list)
     model_output_invalid: bool = False
+    tool_flags: set[str] = field(default_factory=set)
+    used_tool: bool = False
+    tool_mode_used: str = "native"
+    ticket_id: int | None = None
 
 
 def _reply_language(answer_language: str | None, detected_language: str) -> str:
@@ -61,6 +79,10 @@ def _escalation(
     canned_key: str = "ESCALATION_REPLY",
     model_output_invalid: bool = False,
     confidence: float = 0.0,
+    ui: list[dict] | None = None,
+    tool_flags: set[str] | None = None,
+    used_tool: bool = False,
+    tool_mode_used: str = "native",
 ) -> RAGResult:
     language = _reply_language(answer_language, detected_language)
     return RAGResult(
@@ -70,61 +92,15 @@ def _escalation(
         confidence=confidence,
         needs_human=True,
         answerable=False,
+        ui=list(ui or []),
         model_output_invalid=model_output_invalid,
+        tool_flags=set(tool_flags or set()),
+        used_tool=used_tool,
+        tool_mode_used=tool_mode_used,
     )
 
 
-def answer_question(conversation, text: str, *, history: list[dict] | None = None) -> RAGResult:
-    detected_language = detect_script_language(text)
-    chunks = hybrid_search(conversation.business, text)
-    if not chunks:
-        return _escalation(detected_language, canned_key="UNANSWERABLE_REPLY")
-
-    messages: list[dict] = [
-        {
-            "role": "system",
-            "content": rag_system_prompt(
-                chunks, business_name=getattr(conversation.business, "name", "")
-            ),
-        }
-    ]
-    if history:
-        messages.extend(history)
-    messages.append({"role": "user", "content": text})
-
-    llm = llm_module.get_llm_client(session_id=f"conv-{conversation.public_id}")
-    try:
-        response = llm.chat(messages, json_schema=AgentAnswer)
-        answer = _parse_answer(response)
-        if answer is None:
-            retry_messages = [
-                *messages,
-                {"role": "assistant", "content": response.content or ""},
-                {
-                    "role": "user",
-                    "content": (
-                        "Your previous reply was not valid JSON for the required schema. "
-                        "Return ONLY a valid JSON object."
-                    ),
-                },
-            ]
-            response = llm.chat(retry_messages, json_schema=AgentAnswer)
-            answer = _parse_answer(response)
-        if answer is None:
-            return _escalation(detected_language, model_output_invalid=True)
-    except LLMOutputError:
-        return _escalation(detected_language, model_output_invalid=True)
-    except (LLMNotConfiguredError, LLMRequestError):
-        return _escalation(detected_language, canned_key="LLM_UNAVAILABLE_REPLY")
-
-    confidence = float(answer.confidence)
-    if not answer.answerable or confidence < float(settings.RAG_MIN_CONFIDENCE):
-        return _escalation(
-            detected_language,
-            answer_language=answer.language,
-            confidence=confidence,
-        )
-
+def _resolve_sources(chunks: list[RetrievedChunk], answer: AgentAnswer) -> list[dict]:
     by_id = {chunk.chunk_id: chunk for chunk in chunks}
     sources: list[dict] = []
     seen: set[int] = set()
@@ -133,13 +109,12 @@ def answer_question(conversation, text: str, *, history: list[dict] | None = Non
         if chunk is not None and chunk_id not in seen:
             seen.add(chunk_id)
             sources.append(_source_dict(chunk))
-    if not sources:
+    if not sources and chunks:
         sources.append(_source_dict(chunks[0]))
-    return RAGResult(
-        reply=answer.answer,
-        language=answer.language,
-        sources=sources,
-        confidence=confidence,
-        needs_human=False,
-        answerable=True,
-    )
+    return sources
+
+
+def answer_question(conversation, text: str, *, history: list[dict] | None = None) -> RAGResult:
+    from .agent import answer_question as implementation
+
+    return implementation(conversation, text, history=history)
