@@ -1,0 +1,100 @@
+:root {
+  --canvas: #f4f6f5;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --ink: #13202a;
+  --ink-muted: #55646b;
+  --line: #e1e7e4;
+  --primary: #0e6b57;
+  --primary-ink: #ffffff;
+  --primary-soft: #e3f2ec;
+  --accent: #f0a52b;
+  --success: #15734a;
+  --danger: #c8412f;
+  --danger-ink: #ffffff;
+  --info: #2f6fde;
+  --shadow-color: 19 32 42;
+  --overlay: rgb(19 32 42 / 0.45);
+  --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 0.06);
+  --shadow-2: 0 6px 18px -4px rgb(var(--shadow-color) / 0.1);
+  --shadow-3: 0 18px 44px -12px rgb(var(--shadow-color) / 0.14);
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0c1412;
+  --surface: #121c19;
+  --surface-raised: #182420;
+  --ink: #e9f0ed;
+  --ink-muted: #9db0a9;
+  --line: #25332e;
+  --primary: #3dbe97;
+  --primary-ink: #07251d;
+  --primary-soft: #123a2f;
+  --accent: #f0a52b;
+  --success: #4cc38a;
+  --danger: #f0806f;
+  --danger-ink: #2a0b07;
+  --info: #7ba4f5;
+  --shadow-color: 0 0 0;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 0.2);
+  --shadow-2: 0 6px 18px -4px rgb(var(--shadow-color) / 0.3);
+  --shadow-3: 0 18px 44px -12px rgb(var(--shadow-color) / 0.4);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:lang(bn) {
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.015em;
+}
+
+:lang(bn) h1,
+:lang(bn) h2,
+:lang(bn) h3,
+:lang(bn) h4 {
+  letter-spacing: 0;
+}
+
+.nums {
+  font-variant-numeric: tabular-nums;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

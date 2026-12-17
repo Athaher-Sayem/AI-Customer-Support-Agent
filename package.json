@@ -1,0 +1,23 @@
+{
+  "name": "ai-customer-support-agent",
+  "private": true,
+  "workspaces": [
+    "packages/design",
+    "dashboard",
+    "widget",
+    "landing"
+  ],
+  "scripts": {
+    "check:contrast": "py -3.12 scripts/check_contrast.py",
+    "check:tokens": "node scripts/check_tokens.mjs",
+    "screenshots": "tsx scripts/screenshots.ts",
+    "axe": "tsx scripts/axe.ts",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.50.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
