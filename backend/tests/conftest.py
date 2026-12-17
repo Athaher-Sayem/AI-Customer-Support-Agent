@@ -126,3 +126,71 @@ def fake_embeddings(monkeypatch):
     embedder = FakeEmbedder()
     monkeypatch.setattr("apps.common.embeddings.get_embedding_client", lambda: embedder)
     return embedder
+
+
+PASSWORD = "V7t!qR2mZx9#"
+
+
+def make_user(email="user@example.com", full_name="User"):
+    from django.contrib.auth import get_user_model
+
+    return get_user_model().objects.create_user(email=email, password=PASSWORD, full_name=full_name)
+
+
+def make_business_client(user, business, **extra_headers):
+    client = APIClient()
+    client.force_authenticate(user=user)
+    client.defaults["HTTP_X_BUSINESS_ID"] = str(business.id)
+    for key, value in extra_headers.items():
+        client.defaults[key] = value
+    return client
+
+
+@pytest.fixture
+def business(db):
+    from apps.tenants.models import Business, WidgetKey
+
+    business = Business.objects.create(
+        name="Demo Shop", slug="demo-shop", escalation_email="support@example.com"
+    )
+    WidgetKey.objects.create(business=business, name="Default")
+    return business
+
+
+@pytest.fixture
+def other_business(db):
+    from apps.tenants.models import Business, WidgetKey
+
+    business = Business.objects.create(name="Other Shop", slug="other-shop")
+    WidgetKey.objects.create(business=business, name="Default")
+    return business
+
+
+@pytest.fixture
+def owner_user(db):
+    return make_user("owner@example.com", "Owner")
+
+
+@pytest.fixture
+def owner_membership(db, owner_user, business):
+    from apps.tenants.models import BusinessMember
+
+    return BusinessMember.objects.create(business=business, user=owner_user, role="owner")
+
+
+@pytest.fixture
+def owner_client(owner_user, owner_membership, business):
+    return make_business_client(owner_user, business)
+
+
+@pytest.fixture
+def agent_user(db):
+    return make_user("agent@example.com", "Agent")
+
+
+@pytest.fixture
+def agent_client(agent_user, business):
+    from apps.tenants.models import BusinessMember
+
+    BusinessMember.objects.create(business=business, user=agent_user, role="agent")
+    return make_business_client(agent_user, business)
