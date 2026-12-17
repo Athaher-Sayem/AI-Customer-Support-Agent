@@ -132,6 +132,7 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", False)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "no-reply@demo.local")
 LEADS_NOTIFY_EMAIL = env("LEADS_NOTIFY_EMAIL", "owner@demo.local")
+DASHBOARD_URL = env("DASHBOARD_URL", "http://localhost:5173")
 
 CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS",

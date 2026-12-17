@@ -1,0 +1,11 @@
+New support ticket #{{ ticket.id }} needs a human reply.
+
+Business: {{ business.name }}
+Priority: {{ ticket.priority }}
+Reason: {{ ticket.reason }}
+Status: {{ ticket.status }}
+
+Last customer message:
+{{ last_message }}
+
+Open the dashboard: {{ dashboard_url }}
