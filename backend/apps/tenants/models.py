@@ -46,6 +46,7 @@ class Business(models.Model):
     timezone = models.CharField(max_length=64, default="Asia/Dhaka")
     is_active = models.BooleanField(default=True)
     is_demo_store = models.BooleanField(default=False)
+    onboarding_meta = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
