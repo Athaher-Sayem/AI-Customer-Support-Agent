@@ -45,6 +45,7 @@ class Business(models.Model):
     business_hours = models.JSONField(default=dict, blank=True)
     timezone = models.CharField(max_length=64, default="Asia/Dhaka")
     is_active = models.BooleanField(default=True)
+    is_demo_store = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -29,6 +29,7 @@ from apps.orders.models import (
 from apps.orders.services import generate_order_number
 from apps.payments.models import Payment
 from apps.reviews.models import Review
+from apps.tenants.models import Business, BusinessMember, WidgetKey
 
 User = get_user_model()
 
@@ -248,6 +249,7 @@ class Command(BaseCommand):
         ShippingZone.objects.all().delete()
         OrderSequence.objects.all().delete()
         Address.objects.all().delete()
+        Business.objects.filter(slug="demo-store").delete()
         User.objects.filter(email__endswith="@demo.local").delete()
 
     def _seed(self):
@@ -361,12 +363,26 @@ class Command(BaseCommand):
             customers.append(customer)
 
         owner_email = "owner@demo.local"
-        if not User.objects.filter(email=owner_email).exists():
-            User.objects.create_superuser(
+        owner = User.objects.filter(email=owner_email).first()
+        if owner is None:
+            owner = User.objects.create_superuser(
                 email=owner_email,
                 password=os.environ.get("DEMO_OWNER_PASSWORD", "demo-pass-1234"),
                 full_name="Demo Store Owner",
             )
+        demo_business, _ = Business.objects.update_or_create(
+            slug="demo-store",
+            defaults={
+                "name": "Demo Store",
+                "name_bn": "ডেমো স্টোর",
+                "is_demo_store": True,
+                "escalation_email": "support@demo.local",
+            },
+        )
+        BusinessMember.objects.get_or_create(
+            business=demo_business, user=owner, defaults={"role": "owner"}
+        )
+        WidgetKey.objects.get_or_create(business=demo_business, name="Default")
 
         status_plan = []
         for status, count in STATUS_COUNTS:
