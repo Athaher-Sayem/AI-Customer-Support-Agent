@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "apps.tenants",
     "apps.knowledge",
     "apps.chat",
+    "apps.tickets",
 ]
 
 MIDDLEWARE = [
