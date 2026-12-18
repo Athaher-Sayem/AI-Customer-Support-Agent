@@ -10,9 +10,9 @@ test("landing: loads hero, toggles language, pricing and lead form validation", 
   await page.goto(LANDING);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Answer every customer");
-  await page.getByRole("button", { name: "Switch to Bangla" }).click();
+  await page.getByRole("button", { name: /Switch to Bangla/ }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
-  await page.getByRole("button", { name: "Switch to English" }).click();
+  await page.getByRole("button", { name: /Switch to English/ }).click();
   await page.getByRole("button", { name: "Yearly" }).click();
   await expect(page.getByText("2 months free on yearly billing")).toBeVisible();
   await page.getByRole("button", { name: "Book a demo" }).last().click();
@@ -47,7 +47,7 @@ test("test_case_18_click_bot_answer_shows_provenance_panel", async ({ page }) =>
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
   await page.goto(`${DASHBOARD}/inbox`);
   await page.locator("ul li button").first().click();
-  await page.locator('button[aria-label^="Bot:"]').first().click();
+  await page.locator('[role="log"] button[aria-pressed]').first().click();
   await expect(page.getByText("Answer provenance")).toBeVisible();
   await expect(page.getByText("Return Policy")).toBeVisible();
   await expect(page.getByText(/93%/)).toBeVisible();

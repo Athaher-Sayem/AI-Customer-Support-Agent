@@ -36,7 +36,7 @@ describe("landing page", () => {
       "Answer every customer in Bangla and English, day and night.",
     );
     expect(document.documentElement.lang).toBe("en");
-    await user.click(screen.getByRole("button", { name: "Switch to Bangla" }));
+    await user.click(screen.getByRole("button", { name: /Switch to Bangla/ }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "প্রতিটি গ্রাহকের প্রশ্নের উত্তর দিন, বাংলা ও ইংরেজিতে, দিনরাত।",
     );
@@ -49,7 +49,7 @@ describe("landing page", () => {
     const user = userEvent.setup();
     renderApp();
     expect(screen.getByText("Answer every customer in Bangla and English, day and night.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Switch to Bangla" }));
+    await user.click(screen.getByRole("button", { name: /Switch to Bangla/ }));
     expect(screen.getByText("প্রতিটি গ্রাহকের প্রশ্নের উত্তর দিন, বাংলা ও ইংরেজিতে, দিনরাত।")).toBeInTheDocument();
     expect(screen.getByText(/বট অর্ডার যাচাই করে/)).toBeInTheDocument();
   });
@@ -112,7 +112,7 @@ describe("landing page", () => {
     const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     expect(body).toMatchObject({ name: "Nusrat Jahan", phone: "01712345678", language: "en", website: "" });
 
-    await user.click(screen.getByRole("button", { name: "Switch to Bangla" }));
+    await user.click(screen.getByRole("button", { name: /Switch to Bangla/ }));
     await user.click(screen.getByRole("button", { name: "ডেমো বুক করুন" }));
     expect(await screen.findByText("আপনার নাম লিখুন।")).toBeInTheDocument();
   });
@@ -161,7 +161,7 @@ describe("landing page", () => {
       "SoftwareApplication",
       "FAQPage",
     ]);
-    await user.click(screen.getByRole("button", { name: "Switch to Bangla" }));
+    await user.click(screen.getByRole("button", { name: /Switch to Bangla/ }));
     await waitFor(() => expect(document.title).toContain("এআই কাস্টমার সাপোর্ট এজেন্ট"));
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toMatch(/\?lang=bn$/);
   });

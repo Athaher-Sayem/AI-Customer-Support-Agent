@@ -42,22 +42,20 @@ export default function MappingTable({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-semibold text-ink">{t("mappingTitle")}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t("mappingSubtitle")}</p>
+        <p className="font-mono text-[10px] text-ink-muted">03 / MAPPING</p>
+        <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink">{t("mappingTitle")}</h2>
+        <p className="mt-1 max-w-2xl text-sm text-ink-muted">{t("mappingSubtitle")}</p>
       </div>
 
       {errors.length > 0 ? (
-        <div
-          role="alert"
-          className="rounded-card border border-danger bg-surface px-4 py-3 text-sm text-ink"
-        >
+        <div role="alert" className="rounded-control border-l-2 border-danger bg-danger-soft px-4 py-3 text-sm text-ink">
           <p className="flex items-center gap-2 font-semibold text-danger">
             <AlertCircle aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
             {t("mappingFixErrors")}
           </p>
-          <ul className="mt-1 list-disc pl-6 text-ink">
+          <ul className="mt-1.5 list-disc space-y-0.5 pl-5">
             {errors.map((error, index) => (
               <li key={`${error}-${index}`}>{error}</li>
             ))}
@@ -66,27 +64,27 @@ export default function MappingTable({
       ) : null}
 
       {missingRequired.length > 0 && errors.length === 0 ? (
-        <p role="status" className="text-sm text-ink-muted">
+        <p role="status" className="rounded-control border border-dashed border-line-strong px-3.5 py-2.5 text-sm text-ink-muted">
           {t("mappingFixErrors")}{" "}
           {missingRequired.map((concept) => `${t(conceptLabelKey(concept))} (${concept})`).join(", ")}
         </p>
       ) : null}
 
       <div className="overflow-x-auto rounded-card border border-line bg-surface">
-        <table className="w-full min-w-[640px] border-collapse text-left">
+        <table className="w-full min-w-[680px] border-collapse text-left">
           <caption className="sr-only">{t("mappingTitle")}</caption>
           <thead>
-            <tr className="border-b border-line bg-canvas text-xs uppercase tracking-wide text-ink-muted">
-              <th scope="col" className="px-3 py-2">
+            <tr className="border-b border-line bg-canvas font-mono text-[10px] tracking-[0.06em] text-ink-muted">
+              <th scope="col" className="px-4 py-2.5 font-medium">
                 {t("concept")}
               </th>
-              <th scope="col" className="px-3 py-2">
+              <th scope="col" className="px-4 py-2.5 font-medium">
                 {t("table")}
               </th>
-              <th scope="col" className="px-3 py-2">
+              <th scope="col" className="px-4 py-2.5 font-medium">
                 {t("column")}
               </th>
-              <th scope="col" className="px-3 py-2">
+              <th scope="col" className="px-4 py-2.5 font-medium">
                 {t("confidence")}
               </th>
             </tr>

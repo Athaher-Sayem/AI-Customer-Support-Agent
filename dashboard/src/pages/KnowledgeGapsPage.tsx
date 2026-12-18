@@ -11,6 +11,7 @@ import {
   Drawer,
   EmptyState,
   Label,
+  PageHeader,
   SegmentedControl,
   Skeleton,
   Textarea,
@@ -110,25 +111,37 @@ export default function KnowledgeGapsPage() {
   };
 
   return (
-    <section className="mx-auto max-w-4xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-ink">{t("knowledgeGapsTitle")}</h1>
-        <SegmentedControl<GapStatus>
-          ariaLabel={t("knowledgeGapsTitle")}
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={[
-            { value: "open", label: t("open") },
-            { value: "answered", label: t("answered") },
-            { value: "ignored", label: t("ignored") },
-          ]}
-        />
-      </div>
+    <section className="mx-auto max-w-5xl space-y-6">
+      <PageHeader
+        meta={
+          <>
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span className="nums">{gaps.length}</span>
+            <span>· {t("knowledgeGapsTitle")}</span>
+          </>
+        }
+        title={t("knowledgeGapsTitle")}
+        actions={
+          <SegmentedControl<GapStatus>
+            ariaLabel={t("knowledgeGapsTitle")}
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: "open", label: t("open") },
+              { value: "answered", label: t("answered") },
+              { value: "ignored", label: t("ignored") },
+            ]}
+          />
+        }
+      />
 
       {gapsQuery.isLoading ? (
-        <div className="space-y-2">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
+        <div className="overflow-hidden rounded-card border border-line bg-surface">
+          {[0, 1, 2].map((row) => (
+            <div key={row} className="border-b border-line p-5 last:border-b-0">
+              <Skeleton className="h-16 w-full" />
+            </div>
+          ))}
         </div>
       ) : gapsQuery.isError ? (
         <Card role="alert" className="text-center">
@@ -139,7 +152,7 @@ export default function KnowledgeGapsPage() {
         </Card>
       ) : gaps.length === 0 ? (
         <EmptyState
-          icon={<Lightbulb aria-hidden="true" className="h-8 w-8" strokeWidth={1.75} />}
+          icon={<Lightbulb aria-hidden="true" className="h-7 w-7" strokeWidth={1.75} />}
           title={t("noOpenGaps")}
           description={t("noOpenGapsBody")}
           action={
@@ -150,42 +163,50 @@ export default function KnowledgeGapsPage() {
           }
         />
       ) : (
-        <ul className="space-y-3">
-          {gaps.map((gap) => (
-            <li key={gap.id}>
-              <Card className="p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="primary" className="nums">
-                        ×{gap.count}
-                      </Badge>
-                      <Badge variant="outline">{gap.language}</Badge>
-                    </div>
-                    <p className="mt-2 text-md font-medium text-ink" lang={gap.language === "bn" ? "bn" : "en"}>
-                      {gap.question}
-                    </p>
-                    {gap.variants.length > 0 ? (
-                      <details className="mt-2 text-sm text-ink-muted">
-                        <summary className="cursor-pointer">
-                          {gap.variants.length} {t("variantsLabel")}
-                        </summary>
-                        <ul className="mt-1 list-disc space-y-1 pl-5">
-                          {gap.variants.map((variant, index) => (
-                            <li key={`${gap.id}-variant-${index}`}>{variant}</li>
-                          ))}
-                        </ul>
-                      </details>
-                    ) : null}
-                    <p className="mt-2 text-xs text-ink-muted">
-                      {t("lastAsked")}: {formatRelative(gap.last_seen, i18n.language)}
-                    </p>
-                  </div>
-                  <Button size="sm" onClick={() => openDrawer(gap)}>
-                    {t("answerIt")}
-                  </Button>
+        <ul className="overflow-hidden rounded-card border border-line bg-surface">
+          {gaps.map((gap, index) => (
+            <li key={gap.id} className="border-b border-line last:border-b-0">
+              <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-4 px-5 py-5 transition-colors duration-fast hover:bg-canvas sm:gap-6 sm:px-6">
+                <div className="flex w-16 flex-col items-center gap-1 border-r border-line pr-4 sm:w-20 sm:pr-6">
+                  <span className="nums font-display text-3xl font-bold leading-none tracking-tight text-ink">
+                    ×{gap.count}
+                  </span>
+                  <span className="font-mono text-[10px] text-ink-muted">
+                    #{String(index + 1).padStart(2, "0")}
+                  </span>
                 </div>
-              </Card>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline">{gap.language}</Badge>
+                    <span className="text-xs text-ink-muted">
+                      {t("lastAsked")}: {formatRelative(gap.last_seen, i18n.language)}
+                    </span>
+                  </div>
+                  <p
+                    className="mt-2 font-display text-lg font-semibold leading-snug tracking-tight text-ink"
+                    lang={gap.language === "bn" ? "bn" : "en"}
+                  >
+                    {gap.question}
+                  </p>
+                  {gap.variants.length > 0 ? (
+                    <details className="group mt-2 text-sm text-ink-muted">
+                      <summary className="cursor-pointer select-none text-[13px] font-medium text-ink-muted transition-colors hover:text-ink">
+                        {gap.variants.length} {t("variantsLabel")}
+                      </summary>
+                      <ul className="mt-2 space-y-1.5 border-l-2 border-line pl-3">
+                        {gap.variants.map((variant, variantIndex) => (
+                          <li key={`${gap.id}-variant-${variantIndex}`} className="text-[13px] text-ink-muted">
+                            {variant}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : null}
+                </div>
+                <Button size="sm" onClick={() => openDrawer(gap)}>
+                  {t("answerIt")}
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
@@ -195,6 +216,7 @@ export default function KnowledgeGapsPage() {
         open={selected !== null}
         onClose={() => setSelected(null)}
         title={t("answerIt")}
+        widthClass="max-w-[560px]"
         footer={
           <div className="space-y-2">
             {validation ? (
@@ -202,63 +224,63 @@ export default function KnowledgeGapsPage() {
                 {validation}
               </p>
             ) : null}
-            <Button
-              className="w-full"
-              loading={promoteMutation.isPending}
-              onClick={publish}
-            >
+            <Button className="w-full" loading={promoteMutation.isPending} onClick={publish}>
               {t("publishToKb")}
             </Button>
           </div>
         }
       >
         {selected ? (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div>
-              <p className="text-sm font-medium text-ink-muted">{t("answerIt")}</p>
+              <p className="mb-1.5 font-mono text-[10px] font-medium text-ink-muted">QUESTION</p>
               <p
-                className="mt-1 rounded-control border border-line bg-canvas p-3 text-md text-ink"
+                className="rounded-control border border-line bg-canvas p-3.5 font-display text-base font-medium leading-snug text-ink"
                 lang={selected.language === "bn" ? "bn" : "en"}
               >
                 {selected.question}
               </p>
             </div>
-            <div>
-              <Label htmlFor="gap-answer-en">{t("answerEn")}</Label>
-              <Textarea
-                id="gap-answer-en"
-                value={answerEn}
-                onChange={(event) => setAnswerEn(event.target.value)}
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="gap-answer-en">{t("answerEn")}</Label>
+                <Textarea
+                  id="gap-answer-en"
+                  value={answerEn}
+                  className="min-h-32 bg-surface text-sm"
+                  onChange={(event) => setAnswerEn(event.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="gap-answer-bn">{t("answerBn")}</Label>
+                <Textarea
+                  id="gap-answer-bn"
+                  lang="bn"
+                  value={answerBn}
+                  className="min-h-32 bg-surface text-sm"
+                  onChange={(event) => setAnswerBn(event.target.value)}
+                />
+              </div>
             </div>
             <div>
-              <Label htmlFor="gap-answer-bn">{t("answerBn")}</Label>
-              <Textarea
-                id="gap-answer-bn"
-                lang="bn"
-                value={answerBn}
-                onChange={(event) => setAnswerBn(event.target.value)}
-              />
-            </div>
-            <div>
-              <h3 className="mb-2 text-sm font-semibold text-ink">{t("previewLabel")}</h3>
-              <div className="space-y-3 rounded-card border border-line bg-canvas p-3">
+              <h3 className="mb-2 font-display text-base font-semibold text-ink">{t("previewLabel")}</h3>
+              <div className="grid gap-3 rounded-card border border-line bg-canvas p-3 sm:grid-cols-2">
                 <div>
-                  <p className="mb-1 text-xs font-medium text-ink-muted">{t("faqEditorBangla")}</p>
+                  <p className="mb-1.5 font-mono text-[10px] text-ink-muted">{t("faqEditorBangla")}</p>
                   <div
                     lang="bn"
                     data-testid="preview-bn"
-                    className="max-w-[90%] rounded-card border border-line bg-surface px-3 py-2 text-ink"
+                    className="rounded-[14px] rounded-tl-[4px] border border-line bg-surface px-3 py-2.5 text-sm text-ink"
                   >
                     {preview.bn || "—"}
                   </div>
                 </div>
                 <div>
-                  <p className="mb-1 text-xs font-medium text-ink-muted">{t("faqEditorEnglish")}</p>
+                  <p className="mb-1.5 font-mono text-[10px] text-ink-muted">{t("faqEditorEnglish")}</p>
                   <div
                     lang="en"
                     data-testid="preview-en"
-                    className="max-w-[90%] rounded-card border border-line bg-surface px-3 py-2 text-ink"
+                    className="rounded-[14px] rounded-tl-[4px] border border-line bg-surface px-3 py-2.5 text-sm text-ink"
                   >
                     {preview.en || "—"}
                   </div>

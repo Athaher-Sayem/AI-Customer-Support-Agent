@@ -4,11 +4,17 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--canvas);
 }
 
 body {
   background-color: var(--canvas);
   color: var(--ink);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {

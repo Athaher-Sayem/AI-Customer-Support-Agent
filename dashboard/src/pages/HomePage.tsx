@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, FileText, Inbox, Lightbulb, Plus } from "lucide-react";
-import { Button, Card, Input, Skeleton } from "@asc/design";
+import { ArrowUpRight, AlertTriangle, Check, Plus } from "lucide-react";
+import { Badge, Button, Card, Input, PageHeader, Skeleton } from "@asc/design";
 import { apiFetch } from "@/lib/api";
 import { useBusiness, useBusinessId } from "@/lib/business";
 import { OnboardingChecklist } from "@/components/OnboardingChecklist";
@@ -21,6 +21,7 @@ type Overview = {
 
 export default function HomePage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const businessId = useBusinessId();
   const { businesses, current, loading: businessesLoading, reload } = useBusiness();
@@ -69,10 +70,9 @@ export default function HomePage() {
   if (!businessesLoading && businesses.length === 0) {
     return (
       <section className="mx-auto max-w-xl">
-        <Card>
-          <h1 className="text-2xl font-semibold text-ink">{t("onboardingTitle")}</h1>
-          <p className="mt-2 text-md text-ink-muted">{t("onboardingAddKnowledge")}</p>
-          <form onSubmit={createBusiness} className="mt-4 flex flex-col gap-3 sm:flex-row">
+        <PageHeader title={t("onboardingTitle")} description={t("onboardingAddKnowledge")} />
+        <Card className="mt-6">
+          <form onSubmit={createBusiness} className="flex flex-col gap-3 sm:flex-row">
             <label htmlFor="new-business" className="sr-only">
               {t("business")}
             </label>
@@ -88,7 +88,7 @@ export default function HomePage() {
             </Button>
           </form>
           {createError ? (
-            <p role="alert" className="mt-2 text-sm text-danger">
+            <p role="alert" className="mt-3 text-sm text-danger">
               {createError}
             </p>
           ) : null}
@@ -99,12 +99,12 @@ export default function HomePage() {
 
   if (overviewQuery.isLoading) {
     return (
-      <section className="space-y-4" aria-label={t("loading")}>
-        <Skeleton className="h-28 w-full" />
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
+      <section className="mx-auto max-w-6xl space-y-6" aria-label={t("loading")}>
+        <Skeleton className="h-14 w-64" />
+        <Skeleton className="h-40 w-full" />
+        <div className="grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
+          <Skeleton className="h-64" />
+          <Skeleton className="h-64" />
         </div>
       </section>
     );
@@ -114,7 +114,7 @@ export default function HomePage() {
     return (
       <Card role="alert" className="mx-auto max-w-lg text-center">
         <AlertTriangle aria-hidden="true" className="mx-auto mb-2 h-6 w-6 text-danger" strokeWidth={1.75} />
-        <h1 className="text-xl font-semibold text-ink">{t("errorTitle")}</h1>
+        <h1 className="font-display text-xl font-semibold text-ink">{t("errorTitle")}</h1>
         <p className="mt-1 text-sm text-ink-muted">{t("loadFailed")}</p>
         <Button className="mt-4" onClick={() => void overviewQuery.refetch()}>
           {t("retry")}
@@ -126,9 +126,52 @@ export default function HomePage() {
   const overview = overviewQuery.data;
   const allDone = overview.checklist.every((item) => item.done);
   const canDismiss = !current || current.role === "owner";
+  const attention = [
+    {
+      key: "tickets",
+      label: t("openTicketsLabel"),
+      caption: t("inbox"),
+      count: overview.open_tickets,
+      to: "/inbox",
+    },
+    {
+      key: "gaps",
+      label: t("openGapsLabel"),
+      caption: t("knowledgeGaps"),
+      count: overview.open_gaps,
+      to: "/knowledge-gaps",
+    },
+  ];
+  const signals = [
+    {
+      key: "docs",
+      label: t("documentsReadyShort"),
+      value: String(overview.documents_ready),
+      done: overview.documents_ready > 0,
+    },
+    { key: "store", label: t("connectionsReady"), done: overview.has_confirmed_connection },
+    { key: "test", label: t("onboardingTestBot"), done: overview.tested_bot },
+    { key: "widget", label: t("onboardingAddWidget"), done: overview.embed_copied },
+  ];
 
   return (
-    <section className="mx-auto max-w-5xl space-y-6">
+    <section className="mx-auto max-w-6xl space-y-7">
+      <PageHeader
+        meta={
+          <>
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span>{current?.name ?? t("business")}</span>
+          </>
+        }
+        title={t("home")}
+        description={t("appName")}
+        actions={
+          <Button variant="outline" onClick={() => navigate("/inbox")}>
+            {t("openInbox")}
+          </Button>
+        }
+      />
+
       {!overview.dismissed && !allDone ? (
         <OnboardingChecklist
           checklist={overview.checklist}
@@ -137,45 +180,83 @@ export default function HomePage() {
         />
       ) : null}
 
-      <div>
-        <h1 className="text-2xl font-semibold text-ink">{t("home")}</h1>
-        <p className="mt-1 text-md text-ink-muted">{t("appName")}</p>
-      </div>
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
+        <section className="overflow-hidden rounded-card border border-line bg-surface" aria-labelledby="attention-title">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
+            <div>
+              <h2 id="attention-title" className="font-display text-xl font-semibold tracking-tight text-ink">
+                {t("attentionTitle")}
+              </h2>
+              <p className="mt-0.5 text-sm text-ink-muted">{t("attentionEmptyBody")}</p>
+            </div>
+            <span className="hidden font-mono text-[11px] text-ink-muted sm:inline">
+              {attention.reduce((sum, item) => sum + item.count, 0)} TOTAL
+            </span>
+          </div>
+          {attention.every((item) => item.count === 0) ? (
+            <p className="px-6 py-10 text-sm text-ink-muted">{t("attentionEmpty")}</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {attention.map((item, index) => (
+                <li key={item.key}>
+                  <Link
+                    to={item.to}
+                    className="group flex items-center gap-4 px-6 py-5 transition-colors duration-fast hover:bg-sunken"
+                  >
+                    <span className="hidden w-7 shrink-0 font-mono text-[11px] text-ink-muted sm:block">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={`h-8 w-1 shrink-0 rounded-full ${item.count > 0 ? "bg-accent" : "bg-line"}`}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display text-lg font-semibold text-ink">{item.label}</span>
+                      <span className="mt-0.5 block text-sm text-ink-muted">{item.caption}</span>
+                    </span>
+                    <span className="nums font-display text-4xl font-bold leading-none tracking-tight text-ink">
+                      {item.count}
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-fast group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                      strokeWidth={1.75}
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-ink-muted">{t("openTickets")}</span>
-            <Inbox aria-hidden="true" className="h-5 w-5 text-primary" strokeWidth={1.75} />
-          </div>
-          <p className="nums mt-2 text-3xl font-semibold text-ink">{overview.open_tickets}</p>
-          <Link to="/inbox" className="mt-2 inline-block text-sm font-medium text-primary hover:underline">
-            {t("viewAll")}
-          </Link>
-        </Card>
-        <Card>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-ink-muted">{t("openGaps")}</span>
-            <Lightbulb aria-hidden="true" className="h-5 w-5 text-accent" strokeWidth={1.75} />
-          </div>
-          <p className="nums mt-2 text-3xl font-semibold text-ink">{overview.open_gaps}</p>
-          <Link
-            to="/knowledge-gaps"
-            className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
-          >
-            {t("viewAll")}
-          </Link>
-        </Card>
-        <Card>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-ink-muted">{t("documentsReady")}</span>
-            <FileText aria-hidden="true" className="h-5 w-5 text-info" strokeWidth={1.75} />
-          </div>
-          <p className="nums mt-2 text-3xl font-semibold text-ink">{overview.documents_ready}</p>
-          <Link to="/knowledge" className="mt-2 inline-block text-sm font-medium text-primary hover:underline">
-            {t("viewAll")}
-          </Link>
-        </Card>
+        <aside className="flex flex-col gap-6">
+          <section className="rounded-card border border-line bg-surface p-6" aria-labelledby="signals-title">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="signals-title" className="font-display text-xl font-semibold tracking-tight text-ink">
+                {t("atGlance")}
+              </h2>
+              <span className="font-mono text-[10px] text-ink-muted">LIVE</span>
+            </div>
+            <dl className="mt-4 divide-y divide-line text-sm">
+              {signals.map((signal) => (
+                <div key={signal.key} className="flex min-h-11 items-center justify-between gap-3 py-2">
+                  <dt className="text-ink-muted">{signal.label}</dt>
+                  <dd className="flex items-center gap-2 font-medium text-ink">
+                    {signal.value !== undefined ? <span className="nums font-mono text-xs">{signal.value}</span> : null}
+                    {signal.done ? (
+                      <Badge variant="success">
+                        <Check aria-hidden="true" className="h-3 w-3" strokeWidth={2} />
+                        {t("ready")}
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline">{t("failed")}</Badge>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </aside>
       </div>
     </section>
   );

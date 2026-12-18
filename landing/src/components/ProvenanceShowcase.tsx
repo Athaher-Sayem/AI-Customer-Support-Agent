@@ -11,8 +11,12 @@ export default function ProvenanceShowcase({
   children?: ReactNode;
 }) {
   return (
-    <div className="grid gap-6 rounded-card border border-line bg-surface p-6 lg:grid-cols-[1.15fr_0.85fr]">
-      <div>
+    <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14">
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-3 -left-3 -right-3 -top-3 -z-10 rounded-overlay border border-line bg-sunken sm:-bottom-4 sm:-left-4 sm:-right-4 sm:-top-4"
+        />
         <img
           src="/screenshots/dashboard/en/light/inbox-1280.png"
           alt="Dashboard inbox showing a bot answer with its Answer provenance panel open"
@@ -22,15 +26,14 @@ export default function ProvenanceShowcase({
           className="h-auto w-full rounded-card border border-line"
         />
       </div>
-      <div className="flex flex-col justify-center gap-4">
-        <h3 className="text-xl font-semibold text-ink">{title}</h3>
-        <p className="text-sm leading-relaxed text-ink-muted">{body}</p>
-        <ol className="space-y-3">
+      <div>
+        <p className="font-mono text-[11px] text-ink-muted">01 / PROVENANCE</p>
+        <h3 className="mt-3 text-2xl font-bold tracking-[-0.025em] text-ink md:text-3xl">{title}</h3>
+        <p className="mt-4 text-base leading-relaxed text-ink-muted">{body}</p>
+        <ol className="mt-7 border-t border-line">
           {callouts.map((callout, index) => (
-            <li key={callout} className="flex gap-3 text-sm text-ink">
-              <span className="nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-ink">
-                {index + 1}
-              </span>
+            <li key={callout} className="flex gap-4 border-b border-line py-4 text-sm leading-relaxed text-ink">
+              <span className="nums shrink-0 font-mono text-[11px] text-ink-muted">0{index + 1}</span>
               <span>{callout}</span>
             </li>
           ))}

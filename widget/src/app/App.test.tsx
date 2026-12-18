@@ -240,8 +240,8 @@ describe("widget chat app", () => {
       expect.stringContaining("/api/v1/chat/sessions/sess-1/messages/"),
       expect.objectContaining({ method: "POST", body: JSON.stringify({ text: "Where is my order?" }) }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Switch language" }));
-    expect(screen.getByRole("button", { name: "Switch language" })).toHaveTextContent("EN");
+    fireEvent.click(screen.getByRole("button", { name: /Switch language/ }));
+    expect(screen.getByRole("button", { name: /Switch language/ })).toHaveTextContent("EN");
     expect(screen.getByLabelText("আপনার বার্তা লিখুন…")).toBeInTheDocument();
   });
 

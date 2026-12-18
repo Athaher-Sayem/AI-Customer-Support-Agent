@@ -283,7 +283,7 @@ export default function App({
         <button
           type="button"
           className="asc-icon-btn asc-lang-btn"
-          aria-label="Switch language"
+          aria-label={`${language === "en" ? "বাংলা" : "EN"} — Switch language`}
           onClick={() => setLanguage((previous) => (previous === "en" ? "bn" : "en"))}
         >
           {language === "en" ? "বাংলা" : "EN"}
@@ -330,6 +330,7 @@ export default function App({
         aria-live="polite"
         aria-relevant="additions"
         aria-label={t("title", language)}
+        tabIndex={0}
       >
         {messages.length === 0 ? (
           <div className="asc-empty">

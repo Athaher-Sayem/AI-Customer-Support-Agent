@@ -37,53 +37,57 @@ export default function ConnectionList({
 
   if (loading) {
     return (
-      <div className="space-y-3" aria-busy="true">
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
+      <div className="overflow-hidden rounded-card border border-line bg-surface" aria-busy="true">
+        <div className="border-b border-line p-5">
+          <Skeleton className="h-5 w-1/2" />
+          <Skeleton className="mt-3 h-4 w-1/3" />
+        </div>
+        <div className="p-5">
+          <Skeleton className="h-5 w-2/3" />
+          <Skeleton className="mt-3 h-4 w-1/2" />
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div role="alert" className="rounded-card border border-danger bg-surface p-6">
-        <p className="text-base font-semibold text-ink">{t("errorTitle")}</p>
+      <Card role="alert" className="p-6">
+        <p className="font-display text-lg font-semibold text-ink">{t("errorTitle")}</p>
         <p className="mt-1 text-sm text-ink-muted">{error}</p>
         <Button className="mt-4" variant="outline" onClick={onRetry}>
           {t("retry")}
         </Button>
-      </div>
+      </Card>
     );
   }
 
   if (connections.length === 0) {
     return (
       <EmptyState
-        icon={<Plug aria-hidden="true" className="h-8 w-8" strokeWidth={1.75} />}
+        icon={<Plug aria-hidden="true" className="h-7 w-7" strokeWidth={1.75} />}
         title={t("connectionsEmptyTitle")}
         description={t("connectionsEmptyBody")}
-        action={
-          canManage ? <Button onClick={onConnect}>{t("connectRepo")}</Button> : undefined
-        }
+        action={canManage ? <Button onClick={onConnect}>{t("connectRepo")}</Button> : undefined}
       />
     );
   }
 
   return (
-    <ul className="space-y-3">
+    <ul className="overflow-hidden rounded-card border border-line bg-surface">
       {connections.map((connection) => {
         const label = t(STATUS_LABEL_KEYS[connection.status] ?? "statusPending");
         return (
-          <li key={connection.id}>
-            <Card className="flex flex-wrap items-start justify-between gap-4">
+          <li key={connection.id} className="border-b border-line last:border-b-0">
+            <div className="flex flex-wrap items-start justify-between gap-4 px-5 py-4 transition-colors duration-fast hover:bg-canvas">
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="break-all text-base font-semibold text-ink">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="break-all font-display text-base font-semibold text-ink">
                     {connection.repo_url}
                   </h2>
                   <Badge variant={badgeVariant(connection.status)}>{label}</Badge>
                 </div>
-                <p className="text-sm text-ink-muted">
+                <p className="font-mono text-[11px] text-ink-muted">
                   {t("branch")}: {connection.branch}
                   {connection.db_engine ? ` · ${connection.db_engine} / ${connection.db_name}` : ""}
                 </p>
@@ -91,7 +95,7 @@ export default function ConnectionList({
                   <p className="text-sm text-danger">{connection.error_message}</p>
                 ) : null}
                 {connection.last_synced_at ? (
-                  <p className="text-xs text-ink-muted">
+                  <p className="font-mono text-[10px] text-ink-muted">
                     {t("lastSynced")}:{" "}
                     {new Intl.DateTimeFormat(dateLocale, {
                       dateStyle: "medium",
@@ -120,7 +124,7 @@ export default function ConnectionList({
                   </Button>
                 </div>
               ) : null}
-            </Card>
+            </div>
           </li>
         );
       })}

@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { ShieldCheck } from "lucide-react";
 
 import { DEMO_PRODUCTS } from "../content/demo";
 import { useI18n } from "../lib/i18n";
@@ -9,7 +8,8 @@ import StorefrontFrame from "./StorefrontFrame";
 const WIDGET_URL = (import.meta.env.VITE_WIDGET_URL as string | undefined) || "/widget.js";
 const WIDGET_KEY = (import.meta.env.VITE_WIDGET_KEY as string | undefined) || "";
 const API_BASE =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? (import.meta.env.DEV ? "http://localhost:8001" : "");
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
+  (import.meta.env.DEV ? "http://localhost:8001" : "");
 
 export default function Hero() {
   const { content, lang } = useI18n();
@@ -36,79 +36,99 @@ export default function Hero() {
   const storeName = content.hero.storeName;
 
   return (
-    <section id="top" className="mx-auto max-w-6xl px-4 pb-12 pt-10 lg:pt-14">
-      <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr]">
-        <div>
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-primary">
-            <ShieldCheck aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            {lang === "bn" ? "বাংলা · English · Banglish" : "Bangla · English · Banglish"}
+    <section id="top" className="mx-auto max-w-6xl px-5 pb-16 pt-12 sm:px-6 lg:pb-24 lg:pt-20">
+      <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
+        <div className="motion-safe:animate-rise-in">
+          <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.02em] text-ink-muted">
+            <span className="h-px w-6 bg-accent" aria-hidden="true" />
+            Bangla · English · Banglish
           </p>
-          <h1 className="text-4xl font-bold leading-tight tracking-tight text-ink md:text-hero">
+          <h1 className="mt-5 text-4xl font-extrabold leading-[1.03] tracking-[-0.04em] text-ink md:text-5xl lg:text-hero">
             {content.hero.h1}
           </h1>
-          <p className="mt-5 max-w-xl text-md leading-relaxed text-ink-muted">{content.hero.sub}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-muted md:text-lg">
+            {content.hero.sub}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a
               href="#book-demo"
-              className="inline-flex min-h-11 items-center rounded-control bg-primary px-5 text-base font-semibold text-primary-ink"
+              className="inline-flex min-h-12 items-center rounded-control bg-ink px-6 text-sm font-semibold text-canvas transition-colors duration-fast hover:bg-primary"
             >
               {content.hero.primaryCta}
             </a>
             <a
               href="#pricing"
-              className="inline-flex min-h-11 items-center rounded-control border border-ink-muted bg-surface px-5 text-base font-medium text-ink hover:bg-primary-soft"
+              className="inline-flex min-h-11 items-center border-b border-ink pb-0.5 text-sm font-medium text-ink transition-colors duration-fast hover:border-primary hover:text-primary"
             >
               {content.hero.secondaryCta}
             </a>
           </div>
         </div>
 
-        <div className="motion-safe:animate-fade-in">
+        <div className="relative motion-safe:animate-rise-in">
+          <div
+            aria-hidden="true"
+            className="absolute -inset-x-4 -bottom-5 -top-4 -z-10 rounded-overlay border border-line bg-sunken sm:-inset-x-6"
+          />
           <StorefrontFrame url={content.hero.storeUrl} storeName={storeName}>
-            <div className="grid gap-0 sm:grid-cols-[0.95fr_1.05fr]">
-              <div className="border-b border-line p-4 sm:border-b-0 sm:border-r">
-                <div className="flex items-center justify-between text-xs text-ink-muted">
-                  <span className="font-semibold text-ink">{storeName}</span>
-                  <span>{lang === "bn" ? "নতুন সংগ্রহ" : "New arrivals"}</span>
-                </div>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  {DEMO_PRODUCTS.map((product) => (
-                    <div key={product.nameEn} className={`rounded-card border border-line p-2 ${product.tint}`}>
-                      <div aria-hidden="true" className="mb-2 h-14 rounded-control border border-line bg-surface" />
-                      <p className="truncate text-xs font-semibold text-ink">
-                        {lang === "bn" ? product.nameBn : product.nameEn}
-                      </p>
-                      <p className="nums text-xs text-ink-muted">{product.price}</p>
-                    </div>
-                  ))}
-                </div>
+            <div className="border-b border-line bg-surface p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="font-display text-sm font-semibold text-ink">{storeName}</span>
+                <span className="font-mono text-[10px] text-ink-muted">
+                  {lang === "bn" ? "নতুন সংগ্রহ" : "New arrivals"}
+                </span>
               </div>
-              <div className="relative min-h-[360px] bg-canvas p-3">
-                <p className="mb-2 text-xs font-semibold text-ink-muted">{content.hero.demoLabel}</p>
-                <div ref={slotRef} className="relative h-[320px]">
-                  {!WIDGET_KEY ? (
-                    <div className="flex h-full flex-col gap-2 overflow-hidden rounded-overlay border border-line bg-surface p-3">
-                      <DemoChatBubble role="customer" lang="bn">
-                        আমার অর্ডার কোথায়? অর্ডার নম্বর ORD-2026-000101
-                      </DemoChatBubble>
-                      <DemoChatBubble role="bot" lang="bn">
-                        আপনার অর্ডারটি ডেলিভারি সম্পন্ন হয়েছে। নিচে সর্বশেষ অবস্থা দেখুন।
-                      </DemoChatBubble>
-                      <div className="rounded-card border border-line bg-surface p-2 text-xs">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-ink">অর্ডারের অবস্থা</span>
-                          <span className="rounded-full bg-primary-soft px-2 py-0.5 font-semibold text-primary">
-                            ডেলিভারি সম্পন্ন
-                          </span>
-                        </div>
-                        <div className="nums mt-1 flex justify-between text-ink-muted">
-                          <span>অর্ডার নম্বর</span>
-                          <strong className="text-ink">ORD-2026-000101</strong>
-                        </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {DEMO_PRODUCTS.map((product) => (
+                  <div key={product.nameEn} className="min-w-0 rounded-control border border-line bg-surface p-2">
+                    <div
+                      aria-hidden="true"
+                      className={`mb-2 flex h-14 items-center justify-center rounded-xs border border-line font-display text-xl font-bold text-ink ${product.tint}`}
+                    >
+                      {product.nameEn.charAt(0)}
+                    </div>
+                    <p className="truncate text-[11px] font-medium leading-tight text-ink">
+                      {lang === "bn" ? product.nameBn : product.nameEn}
+                    </p>
+                    <p className="nums mt-1 font-mono text-[10px] leading-none text-ink-muted">{product.price}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-canvas p-3 sm:p-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="font-mono text-[10px] text-ink-muted">{content.hero.demoLabel}</p>
+                <span className="flex items-center gap-1.5 font-mono text-[10px] text-ink-muted">
+                  <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                  LIVE
+                </span>
+              </div>
+              <div
+                ref={slotRef}
+                className="relative h-[360px] overflow-hidden rounded-card border border-line bg-surface"
+              >
+                {!WIDGET_KEY ? (
+                  <div className="flex h-full flex-col gap-2.5 overflow-hidden p-4">
+                    <DemoChatBubble role="customer" lang="bn">
+                      আমার অর্ডার কোথায়? অর্ডার নম্বর ORD-2026-000101
+                    </DemoChatBubble>
+                    <DemoChatBubble role="bot" lang="bn">
+                      আপনার অর্ডারটি ডেলিভারি সম্পন্ন হয়েছে। নিচে সর্বশেষ অবস্থা দেখুন।
+                    </DemoChatBubble>
+                    <div className="rounded-card border border-line bg-surface p-3 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display font-semibold text-ink">অর্ডারের অবস্থা</span>
+                        <span className="rounded-xs bg-success-soft px-2 py-0.5 font-mono text-[10px] font-medium text-success">
+                          ডেলিভারি সম্পন্ন
+                        </span>
+                      </div>
+                      <div className="nums mt-2 flex justify-between border-t border-line pt-2 text-ink-muted">
+                        <span>অর্ডার নম্বর</span>
+                        <strong className="text-ink">ORD-2026-000101</strong>
                       </div>
                     </div>
-                  ) : null}
-                </div>
+                  </div>
+                ) : null}
               </div>
             </div>
           </StorefrontFrame>

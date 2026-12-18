@@ -311,26 +311,31 @@ export default function ConnectionWizard({
             <ArrowLeft aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
             {t("back")}
           </Button>
-          <h1 className="mt-2 text-2xl font-semibold text-ink">{t("connectionsTitle")}</h1>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-ink">{t("connectionsTitle")}</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-muted">{t("connectionsSubtitle")}</p>
         </div>
       </div>
 
-      <ol className="grid gap-2 sm:grid-cols-4" aria-label={t("connectionsTitle")}>
+      <ol className="grid overflow-hidden rounded-card border border-line bg-surface sm:grid-cols-4" aria-label={t("connectionsTitle")}>
         {STEP_LABEL_KEYS.map((labelKey, index) => (
           <li
             key={labelKey}
             aria-current={step === index ? "step" : undefined}
-            className={`flex items-center gap-2 rounded-card border px-3 py-2 text-sm ${
-              step === index
-                ? "border-primary bg-primary-soft font-semibold text-primary"
-                : "border-line bg-surface text-ink-muted"
+            className={`relative flex items-center gap-2.5 border-b border-line px-4 py-3 text-sm last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0 ${
+              step === index ? "bg-canvas font-semibold text-ink" : "text-ink-muted"
             }`}
           >
-            <span className="nums flex h-6 w-6 items-center justify-center rounded-full border border-current text-xs">
-              {index + 1}
+            <span
+              className={`nums flex h-6 w-6 shrink-0 items-center justify-center rounded-control font-mono text-[11px] ${
+                step === index ? "bg-ink text-canvas" : "border border-line text-ink-muted"
+              }`}
+            >
+              {String(index + 1).padStart(2, "0")}
             </span>
             {t(labelKey)}
+            {step === index ? (
+              <span className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" aria-hidden="true" />
+            ) : null}
           </li>
         ))}
       </ol>
@@ -522,9 +527,9 @@ export default function ConnectionWizard({
               {connection.status === "failed" ? (
                 <div
                   role="alert"
-                  className="rounded-card border border-danger bg-surface p-6 text-ink"
+                  className="rounded-card border-l-2 border-danger bg-danger-soft p-6 text-ink"
                 >
-                  <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
+                  <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
                     <AlertCircle aria-hidden="true" className="h-5 w-5 text-danger" strokeWidth={1.75} />
                     {t("failedTitle")}
                   </h2>
@@ -536,22 +541,23 @@ export default function ConnectionWizard({
               ) : null}
 
               <Card className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-lg font-semibold text-ink">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[10px] text-ink-muted">02 / SOURCE</p>
+                    <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink">
                       {connection.status === "mapping_ready" || connection.status === "confirmed"
                         ? t("stackTitle")
                         : t("scanTitle")}
                     </h2>
-                    <p className="break-all text-sm text-ink-muted">
+                    <p className="mt-0.5 break-all font-mono text-[11px] text-ink-muted">
                       {connection.repo_url} · {connection.branch}
                     </p>
                   </div>
-                  <span className="text-sm font-medium text-ink-muted" aria-live="polite">
+                  <span className="font-mono text-[11px] font-medium text-ink-muted" aria-live="polite">
                     {t(STATUS_LABEL_KEYS[connection.status] ?? "statusPending")}
                   </span>
                 </div>
-                <ol className="grid gap-2 sm:grid-cols-2">
+                <ol className="grid overflow-hidden rounded-control border border-line sm:grid-cols-2">
                   {steps.map((scanStep) => {
                     const stepIndex = STATUS_ORDER.indexOf(scanStep.status);
                     const done =
@@ -564,10 +570,8 @@ export default function ConnectionWizard({
                     return (
                       <li
                         key={scanStep.status}
-                        className={`flex items-center gap-2 rounded-control border px-3 py-2 text-sm ${
-                          active
-                            ? "border-primary bg-primary-soft text-primary"
-                            : "border-line text-ink"
+                        className={`flex items-center gap-2.5 border-b border-line px-3.5 py-2.5 text-sm even:border-r sm:[&:nth-last-child(-n+2)]:border-b-0 ${
+                          active ? "bg-canvas font-medium text-ink" : "text-ink-muted"
                         }`}
                       >
                         {done ? (

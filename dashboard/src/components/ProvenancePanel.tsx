@@ -33,55 +33,64 @@ export default function ProvenancePanel({
 }) {
   const { t } = useTranslation();
   const confidence = message.confidence ?? 0;
+  const tier = confidenceLabel(message.confidence);
   return (
     <section
       aria-labelledby="provenance-title"
-      className="rounded-card border border-line bg-surface p-4"
+      className="overflow-hidden rounded-card border border-line bg-surface"
     >
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 id="provenance-title" className="text-sm font-semibold text-ink">
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-canvas px-4 py-3">
+        <h3 id="provenance-title" className="font-display text-base font-semibold tracking-tight text-ink">
           {t("answerProvenance")}
         </h3>
-        <span className="nums text-xs font-medium text-ink-muted">
-          {confidenceLabel(message.confidence)} · {Math.round(confidence * 100)}%
+        <span className="nums inline-flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
+          <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+          {tier} · {Math.round(confidence * 100)}%
         </span>
       </div>
-      <Progress value={confidence * 100} label={t("answerProvenance")} />
-      <div className="mt-4 space-y-3">
-        {message.sources.length === 0 ? (
-          <p className="text-sm text-ink-muted">{t("provenanceEmpty")}</p>
-        ) : (
-          message.sources.map((source) => (
-            <article
-              key={`${source.chunk_id}-${source.document_title}`}
-              className="rounded-control border border-line bg-canvas p-3"
-            >
-              <div className="flex items-start gap-2">
-                <FileText
-                  aria-hidden="true"
-                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                  strokeWidth={1.75}
-                />
-                <div>
-                  <p className="text-sm font-semibold text-ink">{source.document_title}</p>
+      <div className="space-y-4 p-4">
+        <Progress value={confidence * 100} label={t("answerProvenance")} />
+        <div className="space-y-3">
+          {message.sources.length === 0 ? (
+            <p className="rounded-control border border-dashed border-line px-3 py-4 text-sm text-ink-muted">
+              {t("provenanceEmpty")}
+            </p>
+          ) : (
+            message.sources.map((source, index) => (
+              <article
+                key={`${source.chunk_id}-${source.document_title}`}
+                className="rounded-control border border-line bg-canvas p-3.5"
+              >
+                <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-ink-muted">
+                  <span>SOURCE {String(index + 1).padStart(2, "0")}</span>
                   {source.page !== null && source.page !== undefined ? (
-                    <p className="nums text-xs text-ink-muted">
+                    <span className="rounded-xs border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] text-ink-muted">
                       Page {source.page}
-                    </p>
+                    </span>
                   ) : null}
                 </div>
-              </div>
-              <blockquote className="mt-2 border-l-2 border-primary pl-3 text-sm text-ink">
-                {source.passage}
-              </blockquote>
-            </article>
-          ))
-        )}
+                <div className="mt-2 flex items-start gap-2">
+                  <FileText
+                    aria-hidden="true"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    strokeWidth={1.75}
+                  />
+                  <p className="font-display text-sm font-semibold leading-snug text-ink">
+                    {source.document_title}
+                  </p>
+                </div>
+                <blockquote className="mt-2.5 border-l-2 border-accent bg-surface px-3 py-2 text-sm leading-relaxed text-ink">
+                  {source.passage}
+                </blockquote>
+              </article>
+            ))
+          )}
+        </div>
+        <Button variant="outline" size="sm" className="w-full" onClick={onFix}>
+          <Wrench aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+          {t("wrongAnswer")}
+        </Button>
       </div>
-      <Button variant="secondary" size="sm" className="mt-4 w-full" onClick={onFix}>
-        <Wrench aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-        {t("wrongAnswer")}
-      </Button>
     </section>
   );
 }

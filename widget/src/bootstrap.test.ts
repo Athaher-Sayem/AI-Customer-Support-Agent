@@ -69,7 +69,8 @@ describe("widget bootstrap", () => {
     const style = injectFonts("https://cdn.example.com/widget/");
     expect(style.parentElement).toBe(document.head);
     expect(style.id).toBe("asc-fonts");
-    expect(style.textContent).toContain("https://cdn.example.com/widget/fonts/plus-jakarta-sans-latin-wght-normal.woff2");
+    expect(style.textContent).toContain("https://cdn.example.com/widget/fonts/bricolage-grotesque-latin-wght-normal.woff2");
+    expect(style.textContent).toContain("https://cdn.example.com/widget/fonts/instrument-sans-latin-wght-normal.woff2");
     expect(style.textContent).toContain("ASC Anek Bangla");
 
     const controller = initWidget({ script: scriptTag({ key: "wk_test" }) });

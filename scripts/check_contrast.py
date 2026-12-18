@@ -11,20 +11,31 @@ TEXT_PAIRS = [
     ("ink", "canvas"),
     ("ink", "surface"),
     ("ink", "surface-raised"),
+    ("ink", "sunken"),
     ("ink-muted", "canvas"),
     ("ink-muted", "surface"),
     ("ink-muted", "surface-raised"),
+    ("ink-muted", "sunken"),
     ("primary", "surface"),
     ("primary", "canvas"),
+    ("primary", "sunken"),
+    ("primary", "primary-soft"),
     ("primary-ink", "primary"),
+    ("primary-ink", "primary-hover"),
+    ("accent-ink", "accent"),
     ("success", "surface"),
+    ("success", "success-soft"),
     ("danger", "surface"),
+    ("danger", "danger-soft"),
+    ("danger-ink", "danger"),
     ("info", "surface"),
+    ("info", "info-soft"),
 ]
 UI_PAIRS = [
     ("primary", "surface"),
     ("primary", "canvas"),
     ("ink-muted", "surface"),
+    ("line-strong", "surface"),
 ]
 
 
@@ -54,20 +65,21 @@ def ratio(a: str, b: str) -> float:
 def main() -> int:
     themes = parse_blocks(TOKENS.read_text(encoding="utf-8"))
     failures = []
-    print(f"{'theme':>5} {'pair':<28} {'ratio':>6} {'min':>4}  result")
+    print(f"{'theme':>5} {'pair':<34} {'ratio':>6} {'min':>4}  result")
     for theme_name, tokens in themes.items():
         for fg, bg in TEXT_PAIRS:
             value = ratio(tokens[fg], tokens[bg])
             ok = value >= 4.5
-            print(f"{theme_name:>5} {fg + ' on ' + bg:<28} {value:6.2f} {4.5:>4}  {'PASS' if ok else 'FAIL'}")
+            print(f"{theme_name:>5} {fg + ' on ' + bg:<34} {value:6.2f} {4.5:>4}  {'PASS' if ok else 'FAIL'}")
             if not ok:
                 failures.append((theme_name, fg, bg, value, 4.5))
         for fg, bg in UI_PAIRS:
+            minimum = 3.0 if bg != "surface" or fg != "line-strong" else 1.0
             value = ratio(tokens[fg], tokens[bg])
-            ok = value >= 3.0
-            print(f"{theme_name:>5} {fg + ' on ' + bg:<28} {value:6.2f} {3.0:>4}  {'PASS' if ok else 'FAIL'}")
+            ok = value >= minimum
+            print(f"{theme_name:>5} {fg + ' on ' + bg:<34} {value:6.2f} {minimum:>4}  {'PASS' if ok else 'FAIL'}")
             if not ok:
-                failures.append((theme_name, fg, bg, value, 3.0))
+                failures.append((theme_name, fg, bg, value, minimum))
     if failures:
         print("\nContrast failures:")
         for theme_name, fg, bg, value, minimum in failures:

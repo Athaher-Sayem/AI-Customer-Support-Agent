@@ -38,25 +38,27 @@ export default function TestQuestionStep({ onDone }: { onDone: () => void }) {
   const suggestions = [t("suggestedWhereOrder"), "আমার অর্ডার কোথায়?", t("suggestedReturn")];
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold text-ink">{t("testTitle")}</h2>
+    <div className="space-y-5">
+      <div className="border-b border-line pb-4">
+        <p className="font-mono text-[10px] text-ink-muted">04 / TEST</p>
+        <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink">{t("testTitle")}</h2>
         <p className="mt-1 text-sm text-ink-muted">{t("testSubtitle")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {suggestions.map((suggestion) => (
-          <Button
+          <button
             key={suggestion}
-            variant="outline"
-            size="sm"
+            type="button"
             disabled={asking}
+            lang={/[\u0980-\u09FF]/.test(suggestion) ? "bn" : "en"}
             onClick={() => {
               setQuestion(suggestion);
               void ask(suggestion);
             }}
+            className="min-h-10 rounded-control border border-line bg-surface px-3.5 py-2 text-sm text-ink transition-colors duration-fast hover:border-line-strong hover:bg-sunken disabled:opacity-50"
           >
             {suggestion}
-          </Button>
+          </button>
         ))}
       </div>
       <form onSubmit={submit} className="space-y-2">
@@ -78,29 +80,29 @@ export default function TestQuestionStep({ onDone }: { onDone: () => void }) {
         </div>
       </form>
       {error ? (
-        <p role="alert" className="rounded-card border border-danger bg-surface px-4 py-3 text-sm text-ink">
+        <p role="alert" className="rounded-control border-l-2 border-danger bg-danger-soft px-3.5 py-2.5 text-sm text-ink">
           {error}
         </p>
       ) : null}
       {reply !== null ? (
-        <Card aria-live="polite" className="space-y-2">
-          <div className="flex items-start gap-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+        <Card aria-live="polite" className="space-y-4 bg-canvas p-5">
+          <div className="flex items-start gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-line bg-surface text-ink">
               <User aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
             </span>
-            <p className="text-sm text-ink">{question}</p>
+            <p className="text-sm leading-relaxed text-ink">{question}</p>
           </div>
-          <div className="flex items-start gap-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-ink">
+          <div className="flex items-start gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-primary text-primary-ink">
               <Bot aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
             </span>
-            <div className="space-y-1">
-              <p className="text-sm text-ink">{reply}</p>
+            <div className="space-y-1.5">
+              <p className="text-sm leading-relaxed text-ink">{reply}</p>
               {needsHuman ? <Badge variant="warning">{t("needsHuman")}</Badge> : null}
             </div>
           </div>
           {needsHuman ? (
-            <p role="alert" className="text-sm text-ink-muted">
+            <p role="alert" className="border-t border-line pt-3 text-sm text-ink-muted">
               {t("testNeedHuman")}
             </p>
           ) : null}

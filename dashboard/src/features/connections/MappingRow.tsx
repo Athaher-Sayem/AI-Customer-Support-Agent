@@ -77,17 +77,15 @@ export default function MappingRow({
 
   return (
     <>
-      <tr className="border-b border-line align-top">
-        <th scope="row" className="px-3 py-3 text-left text-sm font-medium text-ink">
+      <tr className="border-b border-line align-top last:border-b-0">
+        <th scope="row" className="px-4 py-3.5 text-left">
           <div className="flex flex-wrap items-center gap-2">
-            <span>{label}</span>
-            <code className="rounded bg-primary-soft px-1.5 py-0.5 text-xs text-ink-muted">
-              {row.concept}
-            </code>
+            <span className="font-display text-sm font-semibold text-ink">{label}</span>
             {row.needs_review ? <Badge variant="warning">{t("needsReview")}</Badge> : null}
           </div>
+          <code className="mt-1 block font-mono text-[10px] text-ink-muted">{row.concept}</code>
         </th>
-        <td className="px-3 py-3">
+        <td className="px-4 py-3.5">
           <label className="sr-only" htmlFor={`table-${row.concept}`}>
             {`${t("table")}: ${label}`}
           </label>
@@ -96,6 +94,7 @@ export default function MappingRow({
             aria-label={`${t("table")}: ${label}`}
             value={row.table_name}
             disabled={disabled}
+            className="min-h-10 py-1.5 text-sm"
             onChange={(event) => changeTable(event.target.value)}
           >
             <option value="">{t("chooseTable")}</option>
@@ -106,7 +105,7 @@ export default function MappingRow({
             ))}
           </Select>
         </td>
-        <td className="px-3 py-3">
+        <td className="px-4 py-3.5">
           <label className="sr-only" htmlFor={`column-${row.concept}`}>
             {`${t("column")}: ${label}`}
           </label>
@@ -115,6 +114,7 @@ export default function MappingRow({
             aria-label={`${t("column")}: ${label}`}
             value={row.column_name}
             disabled={disabled || columns.length === 0}
+            className="min-h-10 py-1.5 font-mono text-xs"
             onChange={(event) => onChange({ column_name: event.target.value })}
           >
             <option value="">{t("chooseColumn")}</option>
@@ -125,13 +125,14 @@ export default function MappingRow({
             ))}
           </Select>
         </td>
-        <td className="px-3 py-3">
+        <td className="px-4 py-3.5">
           <Badge variant={tierVariant}>{`${tierLabel} · ${Math.round(row.confidence * 100)}%`}</Badge>
         </td>
       </tr>
       {row.concept === "order_status" ? (
-        <tr className="border-b border-line bg-canvas">
-          <td colSpan={4} className="px-3 py-3">
+        <tr className="border-b border-line bg-canvas last:border-b-0">
+          <td colSpan={4} className="px-4 py-4">
+            <p className="mb-3 font-mono text-[10px] text-ink-muted">VALUE MAP · RAW → CANONICAL</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {statuses.map((canonical) => {
                 const values = valueMap[canonical] ?? [];
@@ -147,12 +148,13 @@ export default function MappingRow({
                       id={`value-map-${canonical}`}
                       aria-label={t("valueMapLabel", { status: canonical })}
                       placeholder={t("valueMapHint")}
+                      className="min-h-10 bg-surface py-1.5 text-sm"
                       value={values.join(", ")}
                       disabled={disabled}
                       onChange={(event) => changeValueMap(canonical, event.target.value)}
                     />
                     {values.length ? (
-                      <div className="mt-1 flex flex-wrap gap-1">
+                      <div className="mt-1.5 flex flex-wrap gap-1">
                         {values.map((raw) => (
                           <Badge key={`${canonical}-${raw}`} variant="outline">
                             {`${raw} → ${canonical}`}

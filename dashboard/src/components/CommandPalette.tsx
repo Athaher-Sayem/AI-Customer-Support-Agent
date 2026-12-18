@@ -82,10 +82,10 @@ export default function CommandPalette({
               role="option"
               aria-selected="false"
               onClick={() => choose(command)}
-              className="flex min-h-11 w-full items-center justify-between rounded-control px-3 py-2 text-left text-base text-ink hover:bg-primary-soft"
+              className="flex min-h-11 w-full items-center justify-between rounded-control px-3 py-2 text-left text-sm text-ink transition-colors duration-fast hover:bg-sunken"
             >
-              <span>{t(command.labelKey)}</span>
-              <span className="text-xs text-ink-muted">{command.path}</span>
+              <span className="font-medium">{t(command.labelKey)}</span>
+              <span className="font-mono text-[11px] text-ink-muted">{command.path}</span>
             </button>
           </li>
         ))}

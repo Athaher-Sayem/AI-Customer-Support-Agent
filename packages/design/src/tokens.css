@@ -1,46 +1,65 @@
 :root {
-  --canvas: #f4f6f5;
-  --surface: #ffffff;
+  --canvas: #f3efe6;
+  --surface: #fbf9f4;
   --surface-raised: #ffffff;
-  --ink: #13202a;
-  --ink-muted: #55646b;
-  --line: #e1e7e4;
-  --primary: #0e6b57;
+  --sunken: #eae4d6;
+  --ink: #171a18;
+  --ink-muted: #5a5f57;
+  --line: #d9d3c4;
+  --line-strong: #b6ae9c;
+  --primary: #123d32;
+  --primary-hover: #0c2e25;
   --primary-ink: #ffffff;
-  --primary-soft: #e3f2ec;
-  --accent: #f0a52b;
-  --success: #15734a;
-  --danger: #c8412f;
+  --primary-soft: #dfeae4;
+  --accent: #d08a1f;
+  --accent-ink: #1b1204;
+  --accent-soft: #f4e4c8;
+  --success: #1f6b47;
+  --success-soft: #dcebe2;
+  --danger: #b33f2c;
   --danger-ink: #ffffff;
-  --info: #2f6fde;
-  --shadow-color: 19 32 42;
-  --overlay: rgb(19 32 42 / 0.45);
-  --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 0.06);
-  --shadow-2: 0 6px 18px -4px rgb(var(--shadow-color) / 0.1);
-  --shadow-3: 0 18px 44px -12px rgb(var(--shadow-color) / 0.14);
+  --danger-soft: #f6e2dc;
+  --info: #2c5f8d;
+  --info-soft: #dfe9f4;
+  --shadow-color: 18 32 26;
+  --overlay: rgb(23 26 24 / 0.44);
+  --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 0.08);
+  --shadow-2: 0 8px 24px -10px rgb(var(--shadow-color) / 0.18);
+  --shadow-3: 0 24px 56px -18px rgb(var(--shadow-color) / 0.26);
+  --font-sans: "Instrument Sans Variable", "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #0c1412;
-  --surface: #121c19;
-  --surface-raised: #182420;
-  --ink: #e9f0ed;
-  --ink-muted: #9db0a9;
-  --line: #25332e;
-  --primary: #3dbe97;
-  --primary-ink: #07251d;
-  --primary-soft: #123a2f;
-  --accent: #f0a52b;
-  --success: #4cc38a;
-  --danger: #f0806f;
-  --danger-ink: #2a0b07;
-  --info: #7ba4f5;
+  --canvas: #0b1110;
+  --surface: #121a17;
+  --surface-raised: #18231f;
+  --sunken: #080d0c;
+  --ink: #ece9df;
+  --ink-muted: #a4aa9f;
+  --line: #25312b;
+  --line-strong: #3d4a42;
+  --primary: #7fc4a6;
+  --primary-hover: #97d5ba;
+  --primary-ink: #072018;
+  --primary-soft: #163228;
+  --accent: #e6ac4a;
+  --accent-ink: #1c1304;
+  --accent-soft: #3b2e16;
+  --success: #6bc79a;
+  --success-soft: #143226;
+  --danger: #e68675;
+  --danger-ink: #2a0b06;
+  --danger-soft: #3a1f1a;
+  --info: #8fb8e8;
+  --info-soft: #16283b;
   --shadow-color: 0 0 0;
-  --overlay: rgb(0 0 0 / 0.6);
-  --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 0.2);
-  --shadow-2: 0 6px 18px -4px rgb(var(--shadow-color) / 0.3);
-  --shadow-3: 0 18px 44px -12px rgb(var(--shadow-color) / 0.4);
+  --overlay: rgb(0 0 0 / 0.64);
+  --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 0.24);
+  --shadow-2: 0 8px 24px -10px rgb(var(--shadow-color) / 0.42);
+  --shadow-3: 0 24px 56px -18px rgb(var(--shadow-color) / 0.55);
   color-scheme: dark;
 }
 
@@ -54,38 +73,97 @@ body {
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
-  font-family: "Plus Jakarta Sans", "Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-}
-
-:lang(bn) {
-  line-height: 1.75;
-  letter-spacing: 0;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
 h2,
 h3,
 h4 {
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+code,
+kbd,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+:lang(bn) {
+  line-height: 1.75;
+  letter-spacing: 0;
+  font-family: "Anek Bangla", "Instrument Sans Variable", "Noto Sans Bengali", system-ui, sans-serif;
 }
 
 :lang(bn) h1,
 :lang(bn) h2,
 :lang(bn) h3,
 :lang(bn) h4 {
+  font-family: "Anek Bangla", "Bricolage Grotesque Variable", system-ui, sans-serif;
   letter-spacing: 0;
+}
+
+:lang(bn) h1 {
+  line-height: 1.4;
+}
+
+:lang(bn) h2,
+:lang(bn) h3 {
+  line-height: 1.45;
 }
 
 .nums {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 *:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* Fine paper texture for expressive surfaces (landing hero, empty states). */
+.paper-dots {
+  background-image: radial-gradient(rgb(var(--shadow-color) / 0.09) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.hairline-grid {
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Tactile press feedback for all native buttons (respects reduced motion below). */
+button:not(:disabled):active,
+[role="button"]:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -96,5 +174,9 @@ h4 {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: none;
   }
 }

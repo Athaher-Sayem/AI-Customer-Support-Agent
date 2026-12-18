@@ -114,7 +114,7 @@ export default function LeadForm() {
         aria-invalid={errors[name] ? true : undefined}
         aria-describedby={errors[name] ? `lead-${name}-error` : undefined}
         onChange={(event) => setValues((previous) => ({ ...previous, [name]: event.target.value }))}
-        className="min-h-11 w-full rounded-control border border-ink-muted bg-surface px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink transition-colors duration-fast hover:border-ink-muted focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
       />
       {errors[name] ? (
         <p id={`lead-${name}-error`} role="alert" className="mt-1 text-sm text-danger">
@@ -143,7 +143,7 @@ export default function LeadForm() {
           value={values.message}
           placeholder={t.messagePlaceholder}
           onChange={(event) => setValues((previous) => ({ ...previous, message: event.target.value }))}
-          className="min-h-24 w-full rounded-control border border-ink-muted bg-surface px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-24 w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink transition-colors duration-fast hover:border-ink-muted focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
         />
       </div>
       <div aria-hidden="true" className="hidden">
@@ -153,22 +153,22 @@ export default function LeadForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-5 text-base font-semibold text-primary-ink disabled:opacity-50"
+        className="inline-flex min-h-12 items-center justify-center rounded-control bg-ink px-6 text-base font-semibold text-canvas transition-colors duration-fast hover:bg-primary disabled:opacity-50"
       >
         {status === "submitting" ? t.submitting : t.submit}
       </button>
       {status === "success" ? (
-        <p role="status" className="rounded-card border border-primary bg-primary-soft px-4 py-3 text-sm text-success">
+        <p role="status" className="rounded-control border-l-2 border-success bg-success-soft px-4 py-3 text-sm font-medium text-success">
           {t.success}
         </p>
       ) : null}
       {status === "rate" || status === "error" ? (
-        <div role="alert" className="rounded-card border border-danger bg-surface px-4 py-3 text-sm text-ink">
+        <div role="alert" className="rounded-control border-l-2 border-danger bg-danger-soft px-4 py-3 text-sm text-ink">
           <p>{status === "rate" ? t.rateLimited : t.error}</p>
           <button
             type="button"
             onClick={retry}
-            className="mt-2 min-h-11 rounded-control border border-ink-muted px-4 text-sm font-medium"
+            className="mt-2 min-h-11 rounded-control border border-line-strong px-4 text-sm font-medium"
           >
             {t.retry}
           </button>

@@ -12,6 +12,7 @@ import {
   Input,
   Label,
   Modal,
+  PageHeader,
   SegmentedControl,
   Skeleton,
   Textarea,
@@ -77,20 +78,28 @@ export default function KnowledgePage() {
   };
 
   return (
-    <section className="mx-auto max-w-5xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-ink">{t("knowledge")}</h1>
-        <SegmentedControl<TabValue>
-          ariaLabel={t("knowledge")}
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: "documents", label: t("documents") },
-            { value: "faqs", label: t("faqs") },
-            { value: "test", label: t("testBot") },
-          ]}
-        />
-      </div>
+    <section className="mx-auto max-w-5xl space-y-6">
+      <PageHeader
+        meta={
+          <>
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span>{t("knowledge")}</span>
+          </>
+        }
+        title={t("knowledge")}
+        actions={
+          <SegmentedControl<TabValue>
+            ariaLabel={t("knowledge")}
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "documents", label: t("documents") },
+              { value: "faqs", label: t("faqs") },
+              { value: "test", label: t("testBot") },
+            ]}
+          />
+        }
+      />
       {tab === "documents" ? <DocumentsTab businessId={businessId} /> : null}
       {tab === "faqs" ? <FaqsTab businessId={businessId} /> : null}
       {tab === "test" ? <TestBotTab businessId={businessId} /> : null}
@@ -162,18 +171,20 @@ function DocumentsTab({ businessId }: { businessId: number | null }) {
   const documents = useMemo(() => docsQuery.data?.results ?? [], [docsQuery.data]);
 
   return (
-    <div className="space-y-4">
-      <Card>
+    <div className="space-y-5">
+      <Card className="p-4">
         <div
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
             event.preventDefault();
             handleFile(event.dataTransfer.files?.[0]);
           }}
-          className="flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-ink-muted bg-canvas px-6 py-8 text-center"
+          className="flex flex-col items-center justify-center gap-2 rounded-control border border-dashed border-line-strong bg-canvas px-6 py-8 text-center transition-colors duration-fast hover:border-primary"
         >
-          <Upload aria-hidden="true" className="h-6 w-6 text-primary" strokeWidth={1.75} />
-          <p className="text-md font-medium text-ink">{t("uploadTitle")}</p>
+          <span className="flex h-11 w-11 items-center justify-center rounded-control border border-line bg-surface text-ink">
+            <Upload aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.75} />
+          </span>
+          <p className="mt-1 font-display text-lg font-semibold text-ink">{t("uploadTitle")}</p>
           <p className="text-sm text-ink-muted">{t("uploadHint")}</p>
           <input
             ref={inputRef}
@@ -187,11 +198,11 @@ function DocumentsTab({ businessId }: { businessId: number | null }) {
               event.target.value = "";
             }}
           />
-          <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()} loading={uploadMutation.isPending}>
+          <Button variant="outline" size="sm" className="mt-2" onClick={() => inputRef.current?.click()} loading={uploadMutation.isPending}>
             {uploadMutation.isPending ? t("uploading") : t("uploadTitle")}
           </Button>
           {uploadError ? (
-            <p role="alert" className="text-sm text-danger">
+            <p role="alert" className="mt-1 text-sm text-danger">
               {uploadError}
             </p>
           ) : null}
@@ -200,8 +211,8 @@ function DocumentsTab({ businessId }: { businessId: number | null }) {
 
       {docsQuery.isLoading ? (
         <div className="space-y-2">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
         </div>
       ) : docsQuery.isError ? (
         <Card role="alert" className="text-center">
@@ -212,63 +223,70 @@ function DocumentsTab({ businessId }: { businessId: number | null }) {
         </Card>
       ) : documents.length === 0 ? (
         <EmptyState
-          icon={<FileText aria-hidden="true" className="h-8 w-8" strokeWidth={1.75} />}
+          icon={<FileText aria-hidden="true" className="h-7 w-7" strokeWidth={1.75} />}
           title={t("documents")}
           description={t("uploadHint")}
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="overflow-hidden rounded-card border border-line bg-surface">
           {documents.map((doc) => {
             const stepIndex = progressStepIndex(doc.status, doc.progress_stage);
             return (
-              <li key={doc.id}>
-                <Card className="p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="truncate text-md font-medium text-ink">{doc.title}</p>
-                        <Badge variant="outline">{doc.file_type}</Badge>
-                        <Badge variant={doc.status === "ready" ? "success" : doc.status === "failed" ? "danger" : "primary"}>
-                          {doc.status === "failed" ? t("failed") : t(doc.status === "ready" ? "ready" : "reading")}
-                        </Badge>
-                      </div>
-                      <p className="mt-1 text-xs text-ink-muted">
-                        {new Intl.DateTimeFormat(i18n.language === "bn" ? "bn-BD" : "en-US", {
-                          dateStyle: "medium",
-                        }).format(new Date(doc.created_at))}
-                      </p>
-                      {doc.status === "failed" ? (
-                        <p role="alert" className="mt-2 text-sm text-danger">
-                          {doc.error_message || t("failed")}
-                        </p>
-                      ) : (
-                        <ol className="mt-3 flex flex-wrap gap-2" aria-label={t("uploaded")}>
-                          {STEP_KEYS.map((key, index) => (
-                            <li
-                              key={key}
-                              aria-current={index === stepIndex ? "step" : undefined}
-                              className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                                index <= stepIndex
-                                  ? "border-primary bg-primary-soft text-primary"
-                                  : "border-line bg-surface text-ink-muted"
-                              }`}
-                            >
-                              {t(key)}
-                            </li>
-                          ))}
-                        </ol>
-                      )}
+              <li key={doc.id} className="border-b border-line last:border-b-0">
+                <div className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 transition-colors duration-fast hover:bg-canvas">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate font-display text-base font-semibold text-ink">{doc.title}</p>
+                      <Badge variant="outline">{doc.file_type}</Badge>
+                      <Badge variant={doc.status === "ready" ? "success" : doc.status === "failed" ? "danger" : "primary"}>
+                        {doc.status === "failed" ? t("failed") : t(doc.status === "ready" ? "ready" : "reading")}
+                      </Badge>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`${t("delete")} ${doc.title}`}
-                      onClick={() => setDeleteTarget(doc)}
-                    >
-                      <Trash2 aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
-                    </Button>
+                    <p className="mt-1 font-mono text-[10px] text-ink-muted">
+                      {new Intl.DateTimeFormat(i18n.language === "bn" ? "bn-BD" : "en-US", {
+                        dateStyle: "medium",
+                      }).format(new Date(doc.created_at))}
+                    </p>
+                    {doc.status === "failed" ? (
+                      <p role="alert" className="mt-2 text-sm text-danger">
+                        {doc.error_message || t("failed")}
+                      </p>
+                    ) : (
+                      <ol className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1" aria-label={t("uploaded")}>
+                        {STEP_KEYS.map((key, index) => (
+                          <li
+                            key={key}
+                            aria-current={index === stepIndex ? "step" : undefined}
+                            className={`flex items-center gap-1.5 text-xs ${
+                              index <= stepIndex ? "font-medium text-ink" : "text-ink-muted"
+                            }`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                index <= stepIndex ? "bg-primary" : "bg-line-strong"
+                              }`}
+                            />
+                            {t(key)}
+                            {index < STEP_KEYS.length - 1 ? (
+                              <span className="ml-1 text-ink-muted" aria-hidden="true">
+                                /
+                              </span>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ol>
+                    )}
                   </div>
-                </Card>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`${t("delete")} ${doc.title}`}
+                    onClick={() => setDeleteTarget(doc)}
+                  >
+                    <Trash2 aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  </Button>
+                </div>
               </li>
             );
           })}
@@ -365,7 +383,10 @@ function FaqsTab({ businessId }: { businessId: number | null }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-mono text-[11px] text-ink-muted">
+          {faqs.length} {t("faqs")}
+        </span>
         <Button
           onClick={() => {
             setEditor({});
@@ -386,19 +407,19 @@ function FaqsTab({ businessId }: { businessId: number | null }) {
           </Button>
         </Card>
       ) : faqs.length === 0 ? (
-        <EmptyState title={t("faqs")} description={t("newFaq")} />
+        <EmptyState title={t("faqs")} description={t("faqsEmptyBody")} />
       ) : (
-        <ul className="space-y-2">
+        <ul className="overflow-hidden rounded-card border border-line bg-surface">
           {faqs.map((faq) => (
-            <li key={faq.id}>
-              <Card className="flex items-start justify-between gap-3 p-4">
+            <li key={faq.id} className="border-b border-line last:border-b-0">
+              <div className="flex items-start justify-between gap-3 px-5 py-4 transition-colors duration-fast hover:bg-canvas">
                 <div className="min-w-0">
-                  <p className="text-md font-medium text-ink">{faq.question_en || faq.question_bn}</p>
+                  <p className="font-display text-base font-semibold text-ink">{faq.question_en || faq.question_bn}</p>
                   <p className="mt-1 line-clamp-2 text-sm text-ink-muted">{faq.answer_en || faq.answer_bn}</p>
                 </div>
                 <div className="flex shrink-0 gap-1">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => {
                       setEditor(faq);
@@ -414,10 +435,10 @@ function FaqsTab({ businessId }: { businessId: number | null }) {
                     aria-label={`${t("delete")} ${faq.question_en || faq.question_bn}`}
                     onClick={() => setDeleteTarget(faq)}
                   >
-                    <Trash2 aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
+                    <Trash2 aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.75} />
                   </Button>
                 </div>
-              </Card>
+              </div>
             </li>
           ))}
         </ul>
@@ -439,25 +460,29 @@ function FaqsTab({ businessId }: { businessId: number | null }) {
         }
       >
         <div className="space-y-3">
-          <div role="tablist" aria-label={t("faqs")} className="flex gap-2">
-            <Button
+          <div role="tablist" aria-label={t("faqs")} className="flex gap-5 border-b border-line">
+            <button
+              type="button"
               role="tab"
               aria-selected={editorLang === "en"}
-              variant={editorLang === "en" ? "primary" : "outline"}
-              size="sm"
               onClick={() => setEditorLang("en")}
+              className={`-mb-px min-h-10 border-b-2 px-0.5 text-sm font-medium transition-colors duration-fast ${
+                editorLang === "en" ? "border-primary text-ink" : "border-transparent text-ink-muted hover:text-ink"
+              }`}
             >
               {t("faqEditorEnglish")}
-            </Button>
-            <Button
+            </button>
+            <button
+              type="button"
               role="tab"
               aria-selected={editorLang === "bn"}
-              variant={editorLang === "bn" ? "primary" : "outline"}
-              size="sm"
               onClick={() => setEditorLang("bn")}
+              className={`-mb-px min-h-10 border-b-2 px-0.5 text-sm font-medium transition-colors duration-fast ${
+                editorLang === "bn" ? "border-primary text-ink" : "border-transparent text-ink-muted hover:text-ink"
+              }`}
             >
               {t("faqEditorBangla")}
-            </Button>
+            </button>
           </div>
           {editorLang === "en" ? (
             <>
@@ -577,17 +602,29 @@ function TestBotTab({ businessId }: { businessId: number | null }) {
   };
 
   return (
-    <Card className="flex min-h-[28rem] flex-col p-4">
-      <div className="flex-1 space-y-3 overflow-y-auto" role="log" aria-live="polite">
+    <div className="flex min-h-[28rem] flex-col overflow-hidden rounded-card border border-line bg-surface">
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto bg-canvas p-4" role="log" aria-live="polite">
         {messages.length === 0 ? (
-          <div className="space-y-3 py-4 text-center">
-            <p className="text-md font-medium text-ink">{t("testBot")}</p>
-            <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-control border border-line bg-surface text-primary">
+              <Send aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            </span>
+            <div>
+              <p className="font-display text-lg font-semibold text-ink">{t("testBot")}</p>
+              <p className="mt-1 text-sm text-ink-muted">{t("suggestionTitle")}</p>
+            </div>
+            <div className="flex max-w-lg flex-wrap justify-center gap-2">
               {["What is the return policy?", "আপনাদের রিটার্ন পলিসি কী?", "Where is my order?"].map(
                 (question) => (
-                  <Button key={question} variant="outline" size="sm" onClick={() => void send(question)}>
+                  <button
+                    key={question}
+                    type="button"
+                    lang={/[\u0980-\u09FF]/.test(question) ? "bn" : "en"}
+                    onClick={() => void send(question)}
+                    className="min-h-10 rounded-control border border-line bg-surface px-3.5 py-2 text-sm text-ink transition-colors duration-fast hover:border-line-strong hover:bg-sunken"
+                  >
                     {question}
-                  </Button>
+                  </button>
                 ),
               )}
             </div>
@@ -596,13 +633,19 @@ function TestBotTab({ businessId }: { businessId: number | null }) {
           messages.map((message, index) =>
             message.role === "customer" ? (
               <div key={index} className="flex justify-end">
-                <div className="max-w-[82%] rounded-card bg-primary px-4 py-2 text-primary-ink">
+                <div className="max-w-[82%] rounded-[14px] rounded-br-[4px] bg-ink px-4 py-2.5 text-sm leading-relaxed text-canvas">
                   {message.content}
                 </div>
               </div>
             ) : (
-              <div key={index} className="flex justify-start">
-                <div className="max-w-[82%] rounded-card border border-line bg-surface px-4 py-2 text-ink">
+              <div key={index} className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="mt-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-primary-soft font-mono text-[10px] font-semibold text-primary"
+                >
+                  AI
+                </span>
+                <div className="max-w-[82%] rounded-[14px] rounded-tl-[4px] border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-ink">
                   <p>{message.content}</p>
                   {message.needs_human ? (
                     <Badge variant="warning" className="mt-2">
@@ -610,14 +653,14 @@ function TestBotTab({ businessId }: { businessId: number | null }) {
                     </Badge>
                   ) : null}
                   {message.sources && message.sources.length > 0 ? (
-                    <div className="mt-2 space-y-1">
+                    <div className="mt-2.5 space-y-1.5 border-t border-line pt-2.5">
                       {message.sources.map((source) => (
-                        <details key={source.chunk_id} className="rounded-control border border-line bg-canvas p-2 text-xs">
+                        <details key={source.chunk_id} className="rounded-control border border-line bg-canvas p-2.5 text-xs">
                           <summary className="cursor-pointer font-medium text-primary">
                             {t("source")}: {source.document_title}
                             {source.page ? ` · ${source.page}` : ""}
                           </summary>
-                          <p className="mt-1 text-ink">{source.passage}</p>
+                          <p className="mt-1.5 leading-relaxed text-ink">{source.passage}</p>
                         </details>
                       ))}
                     </div>
@@ -627,15 +670,15 @@ function TestBotTab({ businessId }: { businessId: number | null }) {
             ),
           )
         )}
-        {pending ? <p className="text-sm text-ink-muted">{t("botThinking")}</p> : null}
+        {pending ? <p className="px-2 font-mono text-[11px] text-ink-muted">{t("botThinking")}</p> : null}
       </div>
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-danger">
+        <p role="alert" className="border-t border-line px-4 py-2 text-sm text-danger">
           {error}
         </p>
       ) : null}
       <form
-        className="mt-3 border-t border-line pt-3"
+        className="border-t border-line bg-surface p-3"
         onSubmit={(event) => {
           event.preventDefault();
           void send(input);
@@ -644,11 +687,12 @@ function TestBotTab({ businessId }: { businessId: number | null }) {
         <Label htmlFor="test-bot-input" className="sr-only">
           {t("testBotPlaceholder")}
         </Label>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Input
             id="test-bot-input"
             value={input}
             placeholder={t("testBotPlaceholder")}
+            className="min-w-[12rem] flex-1 bg-canvas"
             onChange={(event) => setInput(event.target.value)}
           />
           <Button type="submit" loading={pending} disabled={!input.trim()}>
@@ -666,6 +710,6 @@ function TestBotTab({ businessId }: { businessId: number | null }) {
           </Button>
         </div>
       </form>
-    </Card>
+    </div>
   );
 }

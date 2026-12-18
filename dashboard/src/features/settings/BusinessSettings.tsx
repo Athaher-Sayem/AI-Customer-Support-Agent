@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Button, Card, Input, Label, Select, Skeleton } from "@asc/design";
+import { Check } from "lucide-react";
+import { Button, Input, Label, Notice, Select, Skeleton } from "@asc/design";
 import {
   getBusinessSettings,
   patchBusinessSettings,
@@ -38,6 +39,42 @@ function fromServer(data: BusinessSettings): FormState {
   };
 }
 
+function CheckTile({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <label
+      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control border px-3.5 text-sm font-medium transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary has-[:focus-visible]:ring-offset-2 ${
+        checked
+          ? "border-ink bg-ink text-canvas"
+          : "border-line-strong bg-surface text-ink hover:border-ink-muted hover:bg-sunken"
+      }`}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="sr-only"
+      />
+      <span
+        aria-hidden="true"
+        className={`flex h-3.5 w-3.5 items-center justify-center rounded-xs border font-mono text-[9px] leading-none ${
+          checked ? "border-accent bg-accent text-ink" : "border-line-strong bg-transparent"
+        }`}
+      >
+        {checked ? <Check aria-hidden="true" className="h-2.5 w-2.5" strokeWidth={3} /> : null}
+      </span>
+      {children}
+    </label>
+  );
+}
+
 export default function BusinessSettings() {
   const { t } = useTranslation();
   const [form, setForm] = useState<FormState | null>(null);
@@ -66,19 +103,24 @@ export default function BusinessSettings() {
   if (loading || !form) {
     if (error) {
       return (
-        <div role="alert" className="rounded-card border border-danger bg-surface p-6">
-          <p className="text-sm">{error}</p>
-          <Button className="mt-3" variant="outline" onClick={() => void load()}>
+        <Notice tone="danger" role="alert">
+          <p className="font-medium text-ink">{error}</p>
+          <Button className="mt-3" variant="outline" size="sm" onClick={() => void load()}>
             {t("retry")}
           </Button>
-        </div>
+        </Notice>
       );
     }
     return (
-      <Card aria-busy="true">
-        <Skeleton className="h-6 w-40" />
-        <Skeleton className="mt-4 h-40 w-full" />
-      </Card>
+      <div className="space-y-5 rounded-card border border-line bg-surface p-6" aria-busy="true">
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-11 w-full" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-11 w-full" />
+        </div>
+        <Skeleton className="h-28 w-full" />
+      </div>
     );
   }
 
@@ -136,116 +178,143 @@ export default function BusinessSettings() {
   };
 
   return (
-    <Card className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <Label htmlFor="business-name">{t("businessName")}</Label>
-          <Input
-            id="business-name"
-            value={form.name}
-            onChange={(event) => update({ name: event.target.value })}
-          />
-        </div>
-        <div>
-          <Label htmlFor="business-name-bn">{t("businessNameBn")}</Label>
-          <Input
-            id="business-name-bn"
-            value={form.name_bn}
-            onChange={(event) => update({ name_bn: event.target.value })}
-          />
-        </div>
-        <div>
-          <Label htmlFor="business-email">{t("escalationEmail")}</Label>
-          <Input
-            id="business-email"
-            type="email"
-            value={form.escalation_email}
-            onChange={(event) => update({ escalation_email: event.target.value })}
-          />
-        </div>
+    <div className="space-y-5">
+      <div className="overflow-hidden rounded-card border border-line bg-surface">
+        <section className="space-y-4 p-5 sm:p-6">
+          <div className="flex items-center gap-2 border-b border-line pb-3">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-xs bg-accent" aria-hidden="true" />
+            <span className="font-mono text-[10px] font-medium tracking-[0.08em] text-ink-muted">01</span>
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="business-name">{t("businessName")}</Label>
+              <Input
+                id="business-name"
+                value={form.name}
+                onChange={(event) => update({ name: event.target.value })}
+              />
+            </div>
+            <div>
+              <Label htmlFor="business-name-bn">{t("businessNameBn")}</Label>
+              <Input
+                id="business-name-bn"
+                lang="bn"
+                value={form.name_bn}
+                onChange={(event) => update({ name_bn: event.target.value })}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="business-email">{t("escalationEmail")}</Label>
+              <Input
+                id="business-email"
+                type="email"
+                value={form.escalation_email}
+                onChange={(event) => update({ escalation_email: event.target.value })}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-4 border-t border-line p-5 sm:p-6">
+          <div className="flex items-center gap-2 border-b border-line pb-3">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-xs bg-accent" aria-hidden="true" />
+            <span className="font-mono text-[10px] font-medium tracking-[0.08em] text-ink-muted">02</span>
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />
+          </div>
+          <fieldset className="space-y-3">
+            <div>
+              <legend className="font-display text-base font-semibold text-ink">{t("hoursTitle")}</legend>
+              <p className="mt-0.5 text-xs text-ink-muted">{t("hoursHint")}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {DAY_KEYS.map((key, day) => (
+                <CheckTile
+                  key={key}
+                  checked={form.days.includes(day)}
+                  onChange={(checked) => toggleDay(day, checked)}
+                >
+                  {t(key)}
+                </CheckTile>
+              ))}
+            </div>
+            <div className="grid max-w-md gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="hours-open">{t("openTime")}</Label>
+                <Input
+                  id="hours-open"
+                  type="time"
+                  className="font-mono text-sm"
+                  value={form.open}
+                  onChange={(event) => update({ open: event.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="hours-close">{t("closeTime")}</Label>
+                <Input
+                  id="hours-close"
+                  type="time"
+                  className="font-mono text-sm"
+                  value={form.close}
+                  onChange={(event) => update({ close: event.target.value })}
+                />
+              </div>
+            </div>
+          </fieldset>
+        </section>
+
+        <section className="space-y-4 border-t border-line p-5 sm:p-6">
+          <div className="flex items-center gap-2 border-b border-line pb-3">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-xs bg-accent" aria-hidden="true" />
+            <span className="font-mono text-[10px] font-medium tracking-[0.08em] text-ink-muted">03</span>
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />
+          </div>
+          <fieldset className="space-y-4">
+            <legend className="font-display text-base font-semibold text-ink">{t("languagesTitle")}</legend>
+            <div className="flex flex-wrap gap-2">
+              {["en", "bn"].map((lang) => (
+                <CheckTile
+                  key={lang}
+                  checked={form.supported.includes(lang)}
+                  onChange={(checked) => toggleLanguage(lang, checked)}
+                >
+                  <span lang={lang}>{lang === "bn" ? t("langBn") : t("langEn")}</span>
+                </CheckTile>
+              ))}
+            </div>
+            <div className="max-w-xs">
+              <Label htmlFor="default-language">{t("defaultLanguage")}</Label>
+              <Select
+                id="default-language"
+                value={form.defaultLanguage}
+                onChange={(event) =>
+                  update({ defaultLanguage: event.target.value as "en" | "bn" })
+                }
+              >
+                <option value="en">{t("langEn")}</option>
+                <option value="bn">{t("langBn")}</option>
+              </Select>
+            </div>
+          </fieldset>
+        </section>
       </div>
 
-      <fieldset className="space-y-3">
-        <legend className="text-base font-semibold text-ink">{t("hoursTitle")}</legend>
-        <p className="text-xs text-ink-muted">{t("hoursHint")}</p>
-        <div className="flex flex-wrap gap-3">
-          {DAY_KEYS.map((key, day) => (
-            <label key={key} className="flex min-h-11 items-center gap-2 text-sm text-ink">
-              <input
-                type="checkbox"
-                checked={form.days.includes(day)}
-                onChange={(event) => toggleDay(day, event.target.checked)}
-              />
-              {t(key)}
-            </label>
-          ))}
-        </div>
-        <div className="grid max-w-md gap-4 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="hours-open">{t("openTime")}</Label>
-            <Input
-              id="hours-open"
-              type="time"
-              value={form.open}
-              onChange={(event) => update({ open: event.target.value })}
-            />
-          </div>
-          <div>
-            <Label htmlFor="hours-close">{t("closeTime")}</Label>
-            <Input
-              id="hours-close"
-              type="time"
-              value={form.close}
-              onChange={(event) => update({ close: event.target.value })}
-            />
-          </div>
-        </div>
-      </fieldset>
-
-      <fieldset className="space-y-3">
-        <legend className="text-base font-semibold text-ink">{t("languagesTitle")}</legend>
-        <div className="flex flex-wrap gap-4">
-          {["en", "bn"].map((lang) => (
-            <label key={lang} className="flex min-h-11 items-center gap-2 text-sm text-ink">
-              <input
-                type="checkbox"
-                checked={form.supported.includes(lang)}
-                onChange={(event) => toggleLanguage(lang, event.target.checked)}
-              />
-              {lang === "bn" ? t("langBn") : t("langEn")}
-            </label>
-          ))}
-        </div>
-        <div className="max-w-xs">
-          <Label htmlFor="default-language">{t("defaultLanguage")}</Label>
-          <Select
-            id="default-language"
-            value={form.defaultLanguage}
-            onChange={(event) =>
-              update({ defaultLanguage: event.target.value as "en" | "bn" })
-            }
-          >
-            <option value="en">{t("langEn")}</option>
-            <option value="bn">{t("langBn")}</option>
-          </Select>
-        </div>
-      </fieldset>
-
       {error ? (
-        <p role="alert" className="rounded-card border border-danger bg-surface px-4 py-3 text-sm text-ink">
-          {error}
-        </p>
+        <Notice tone="danger" role="alert">
+          <span className="font-medium text-ink">{error}</span>
+        </Notice>
       ) : null}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-4">
         <Button onClick={() => void save()} loading={saving}>
           {saving ? t("saving") : t("save")}
         </Button>
         {saved ? (
-          <span role="status" className="text-sm text-success">
+          <span role="status" className="flex items-center gap-1.5 text-sm font-medium text-success">
+            <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
             {t("saved")}
           </span>
         ) : null}
       </div>
-    </Card>
+    </div>
   );
 }

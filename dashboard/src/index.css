@@ -2,7 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  background-color: var(--canvas);
+}
+
 body {
   background-color: var(--canvas);
   color: var(--ink);
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* Thin, warm scrollbars keep dense panes feeling like paper rather than chrome. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
 }

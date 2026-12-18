@@ -12,10 +12,10 @@ export default function DemoChatBubble({
     <div className={`flex ${isCustomer ? "justify-end" : "justify-start"}`}>
       <div
         lang={lang}
-        className={`max-w-[85%] rounded-overlay px-3 py-2 text-sm leading-relaxed ${
+        className={`max-w-[88%] rounded-[14px] px-3.5 py-2.5 text-sm leading-relaxed ${
           isCustomer
-            ? "bg-primary text-primary-ink"
-            : "border border-line bg-surface text-ink"
+            ? "rounded-br-[4px] bg-ink text-canvas"
+            : "rounded-tl-[4px] border border-line bg-surface text-ink"
         }`}
       >
         {children}

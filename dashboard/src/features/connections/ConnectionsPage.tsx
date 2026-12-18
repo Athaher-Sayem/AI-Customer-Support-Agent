@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@asc/design";
+import { Button, Notice, PageHeader } from "@asc/design";
 import { useBusiness } from "@/lib/business";
 import { listConnections, resyncConnection, type ConnectionSummary } from "@/api/connections";
 import ConnectionList from "./ConnectionList";
@@ -76,27 +76,27 @@ export default function ConnectionsPage() {
 
   return (
     <section className="mx-auto max-w-5xl space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-ink">{t("connectionsTitle")}</h1>
-          <p className="mt-1 max-w-2xl text-sm text-ink-muted">{t("connectionsSubtitle")}</p>
-        </div>
-        {canManage && !loading && connections.length > 0 ? (
-          <Button onClick={() => openWizard(null)}>
-            <Plus aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            {t("connectRepo")}
-          </Button>
-        ) : null}
-      </div>
+      <PageHeader
+        meta={
+          <>
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <span className="nums">{connections.length}</span>
+            <span>· {t("connectionsTitle")}</span>
+          </>
+        }
+        title={t("connectionsTitle")}
+        description={t("connectionsSubtitle")}
+        actions={
+          canManage && !loading && connections.length > 0 ? (
+            <Button onClick={() => openWizard(null)}>
+              <Plus aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              {t("connectRepo")}
+            </Button>
+          ) : undefined
+        }
+      />
 
-      {!canManage ? (
-        <p
-          role="note"
-          className="rounded-card border border-line bg-primary-soft px-4 py-3 text-sm text-ink"
-        >
-          {t("readOnlyNotice")}
-        </p>
-      ) : null}
+      {!canManage ? <Notice tone="info">{t("readOnlyNotice")}</Notice> : null}
 
       <ConnectionList
         connections={connections}

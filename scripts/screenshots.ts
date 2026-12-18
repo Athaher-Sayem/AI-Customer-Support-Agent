@@ -37,7 +37,7 @@ async function prepareScreen(page: Page, name: string) {
     if ((await ticket.count()) > 0) {
       await ticket.click();
       await page.waitForTimeout(700);
-      const bot = page.locator('button[aria-label^="Bot:"]').first();
+      const bot = page.locator('[role="log"] button[aria-pressed]').first();
       if ((await bot.count()) > 0) {
         await bot.click();
         await page.waitForTimeout(300);

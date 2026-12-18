@@ -29,7 +29,7 @@ test("test_case_18_click_bot_answer_shows_provenance_panel", async ({ page }) =>
   await login(page);
   await page.goto(`${DASHBOARD}/inbox`);
   await page.locator("ul li button").first().click();
-  await page.locator('button[aria-label^="Bot:"]').first().click();
+  await page.locator('[role="log"] button[aria-pressed]').first().click();
   await expect(page.getByText("Answer provenance")).toBeVisible();
   await expect(page.getByText("Return Policy")).toBeVisible();
   await expect(page.getByText(/93%/)).toBeVisible();

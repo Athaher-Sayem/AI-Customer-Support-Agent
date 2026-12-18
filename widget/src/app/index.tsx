@@ -2,8 +2,10 @@ import { createRoot } from "react-dom/client";
 
 import type { MountProps } from "../bootstrap";
 import App from "./App";
+import { injectAppStyles } from "./styles";
 
 export function mount(container: HTMLElement, props: MountProps) {
+  injectAppStyles(container);
   const minimizedRef = { current: false };
   const listener = (event: Event) => {
     const detail = (event as CustomEvent<{ minimized?: boolean }>).detail;
