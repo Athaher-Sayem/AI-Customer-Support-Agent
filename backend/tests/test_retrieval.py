@@ -169,3 +169,23 @@ def test_vector_search_ignores_null_embeddings(business, source, document):
     make_chunk(business, source, document, "no embedding", embedding=None)
     Chunk.objects.filter(text="no embedding").update(embedding=None)
     assert vector_search(business, vec(0)) == []
+
+
+def test_keyword_search_matches_a_whole_question(business, source, document):
+    warranty = make_chunk(business, source, document, "Electronics carry a 6 month warranty.")
+    make_chunk(business, source, document, "Our support team answers from 9 am.")
+    hits = keyword_search(business, "What is the warranty on the smart watch?")
+    assert hits == [warranty]
+    assert keyword_search(business, "what is it?") == []
+
+
+def test_common_words_do_not_outrank_meaning(business, source, document, fake_embeddings):
+    query = "delivery charge"
+    fake_embeddings.set(query, vec(0))
+    right = make_chunk(business, source, document, "Shipping costs 60 taka.", embedding=vec(0))
+    close = [0.0] * 1024
+    close[0], close[1] = 0.8, 0.6
+    wordy = make_chunk(
+        business, source, document, "delivery delivery charge address", embedding=close
+    )
+    assert [hit.chunk_id for hit in hybrid_search(business, query)] == [right.pk, wordy.pk]

@@ -94,6 +94,24 @@ Copy `.env.example` to `.env` and fill secrets locally (never commit `.env`). Fo
 | Payments (sandbox only) | `PAYMENT_WEBHOOK_SECRET`, `BKASH_*`, `SSLCOMMERZ_*` |
 | Landing / widget / prod | `VITE_SITE_URL`, `VITE_API_BASE_URL`, `VITE_WIDGET_URL`, `VITE_WIDGET_KEY`, `VITE_WIDGET_KEY`, `NGINX_PORT`, `BACKEND_PORT`, `PUBLIC_BASE_URL`, `SEED_DEMO`, `SENTRY_DSN`, `DJANGO_SECURE_COOKIES`, `DJANGO_ALLOWED_HOSTS` |
 
+## Search quality
+
+`python manage.py evaluate_search` asks 42 questions about 14 sample store policies and checks whether search finds the right one. Measured with the free `BAAI/bge-m3` model on 27 December 2026:
+
+| Questions | Right policy first | In the top 5 |
+|---|---|---|
+| English | 79% | 100% |
+| Bangla | 79% | 100% |
+| Banglish | 64% | 79% |
+| **All** | **74%** | **93%** |
+
+- **Banglish is the weak spot.** Bangla typed in English letters misses the right policy about one time in five.
+- Search returned nothing for only 1 of 10 questions the store cannot answer. For the other 9, the language model has to say it does not know.
+- Giving keyword matches an equal vote made results worse (57% first), so they only fill places that meaning-based search leaves empty.
+- This measures search, not the written answers. The set is small and the questions were written for this test, not taken from real customers. The default `text-embedding-3-small` model has not been measured.
+
+GitHub repeats the test when search code changes and fails below 90% in the top 5.
+
 ## Testing & quality gates
 
 ```powershell

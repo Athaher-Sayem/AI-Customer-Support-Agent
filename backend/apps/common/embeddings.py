@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from functools import lru_cache
 
 import httpx
 from django.conf import settings
@@ -107,11 +108,17 @@ class ApiEmbeddingClient(EmbeddingClient):
         return self.embed_texts([text])[0]
 
 
+@lru_cache(maxsize=1)
+def _local_client(model: str, dim: int) -> LocalEmbeddingClient:
+    # Keeps the loaded model, which takes gigabytes and many seconds to load.
+    return LocalEmbeddingClient(model, dim)
+
+
 def get_embedding_client() -> EmbeddingClient:
     provider = settings.EMBEDDING_PROVIDER
     dim = int(settings.EMBEDDING_DIM)
     if provider == "local":
-        return LocalEmbeddingClient(settings.EMBEDDING_MODEL, dim)
+        return _local_client(settings.EMBEDDING_MODEL, dim)
     if provider == "api":
         base_url = settings.EMBEDDING_API_BASE_URL or settings.LLM_BASE_URL
         api_key = settings.EMBEDDING_API_KEY or settings.LLM_API_KEY
