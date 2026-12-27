@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from apps.ingestion.stack import detect_stack
@@ -72,3 +74,13 @@ def test_detection_never_reads_binary_large_or_symlink_files(tmp_path):
         pytest.skip("symlinks are not available on this platform")
     report2 = detect_stack(tree)
     assert report2.framework == "unknown"
+
+
+def test_symlinked_marker_files_do_not_identify_a_framework(tmp_path, monkeypatch):
+    # Simulated so the rule is also covered on platforms without symlink support.
+    (tmp_path / "composer.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "artisan").write_text("php", encoding="utf-8")
+    assert detect_stack(tmp_path).framework == "laravel"
+
+    monkeypatch.setattr(Path, "is_symlink", lambda self: self.name == "composer.json")
+    assert detect_stack(tmp_path).framework == "unknown"
