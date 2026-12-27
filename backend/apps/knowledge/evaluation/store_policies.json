@@ -1,0 +1,46 @@
+{
+  "passages": {
+    "return": "Unused items can be returned within 7 days of delivery. The original tag and box must be included.",
+    "refund": "Refunds are sent to the original payment method within 5 to 7 working days after we receive the returned item.",
+    "exchange": "ভুল সাইজ হলে ৩ দিনের মধ্যে পণ্য বদলে নেওয়া যাবে। বদলানোর জন্য কোনো বাড়তি চার্জ নেই।",
+    "dhaka_time": "ঢাকার ভেতরে ডেলিভারি পেতে ১ থেকে ২ দিন সময় লাগে।",
+    "outside_time": "Orders outside Dhaka arrive in 3 to 5 days by courier.",
+    "delivery_fee": "Shipping costs 60 taka inside Dhaka and 120 taka elsewhere. Orders above 2000 taka ship free.",
+    "cod": "ক্যাশ অন ডেলিভারি সারা দেশে পাওয়া যায়। ৫০০০ টাকার বেশি অর্ডারে ১০ শতাংশ অগ্রিম দিতে হবে।",
+    "online_payment": "We accept bKash, Nagad, Visa and Mastercard on the checkout page.",
+    "cancel": "An order can be cancelled for free until it is handed to the courier.",
+    "warranty": "Electronics carry a 6 month warranty against manufacturing faults. Water damage is not covered.",
+    "damaged": "পণ্য ভাঙা বা নষ্ট অবস্থায় পেলে ২৪ ঘণ্টার মধ্যে ছবিসহ আমাদের জানান। আমরা বিনামূল্যে নতুন পণ্য পাঠাব।",
+    "hours": "Our support team answers from 9 am to 10 pm, Saturday to Thursday.",
+    "coupon": "একটি অর্ডারে শুধু একটি কুপন ব্যবহার করা যায়। ছাড়ের পণ্যে কুপন কাজ করে না।",
+    "address": "The delivery address can be changed by phone before the parcel is shipped."
+  },
+  "questions": [
+    {"passage": "return", "en": "How many days do I have to send something back?", "bn": "কত দিনের মধ্যে পণ্য ফেরত দিতে পারব?", "banglish": "koto diner moddhe product ferot dite parbo?"},
+    {"passage": "refund", "en": "When will I get my money back?", "bn": "টাকা ফেরত পেতে কত দিন লাগবে?", "banglish": "taka ferot pete koto din lagbe?"},
+    {"passage": "exchange", "en": "The shirt is too small, can I swap it for a larger size?", "bn": "সাইজ ছোট হয়েছে, বদলানো যাবে?", "banglish": "size choto hoyeche, change kora jabe?"},
+    {"passage": "dhaka_time", "en": "How long does delivery take inside Dhaka?", "bn": "ঢাকায় ডেলিভারি পেতে কত দিন লাগে?", "banglish": "dhakar moddhe delivery pete koto din lage?"},
+    {"passage": "outside_time", "en": "I live in Sylhet, when would my parcel arrive?", "bn": "ঢাকার বাইরে পণ্য পৌঁছাতে কত দিন লাগে?", "banglish": "dhakar baire delivery koto din lage?"},
+    {"passage": "delivery_fee", "en": "What is the delivery charge?", "bn": "ডেলিভারি চার্জ কত?", "banglish": "delivery charge koto?"},
+    {"passage": "cod", "en": "Can I pay when the product arrives?", "bn": "পণ্য হাতে পেয়ে টাকা দেওয়া যাবে?", "banglish": "product hate peye taka dite parbo?"},
+    {"passage": "online_payment", "en": "Do you take credit cards?", "bn": "বিকাশে পেমেন্ট করা যাবে?", "banglish": "bkash e payment kora jabe?"},
+    {"passage": "cancel", "en": "I ordered by mistake, how do I stop the order?", "bn": "অর্ডার বাতিল করতে চাই, কীভাবে করব?", "banglish": "order cancel korte chai, kivabe korbo?"},
+    {"passage": "warranty", "en": "Is there a guarantee on the smart watch?", "bn": "ইয়ারবাডসের ওয়ারেন্টি কত দিনের?", "banglish": "earbuds er warranty koto din?"},
+    {"passage": "damaged", "en": "My parcel arrived broken, what should I do?", "bn": "ভাঙা পণ্য পেয়েছি, এখন কী করব?", "banglish": "vanga product peyechi, ekhon ki korbo?"},
+    {"passage": "hours", "en": "What time can I talk to someone?", "bn": "কাস্টমার সাপোর্ট কয়টা পর্যন্ত খোলা থাকে?", "banglish": "customer support koyta porjonto khola thake?"},
+    {"passage": "coupon", "en": "Can I use two discount codes together?", "bn": "একসাথে দুইটা কুপন ব্যবহার করা যাবে?", "banglish": "eksathe duita coupon use kora jabe?"},
+    {"passage": "address", "en": "I gave the wrong address, can I fix it?", "bn": "ভুল ঠিকানা দিয়েছি, ঠিক করা যাবে?", "banglish": "vul thikana diyechi, thik kora jabe?"}
+  ],
+  "unanswerable": [
+    "Do you have a shop in London?",
+    "Who is the owner of the company?",
+    "Can you write my homework?",
+    "Do you hire delivery riders?",
+    "আজকের আবহাওয়া কেমন?",
+    "আপনাদের কোম্পানির শেয়ার কেনা যাবে?",
+    "পাসপোর্ট করতে কী কী লাগে?",
+    "cricket match kobe hobe?",
+    "apnader office e chakri ache?",
+    "What is the capital of France?"
+  ]
+}
