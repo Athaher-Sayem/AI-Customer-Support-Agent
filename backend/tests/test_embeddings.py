@@ -123,3 +123,8 @@ def test_fake_embedder_is_deterministic_and_grouped(fake_embeddings):
         fake_embeddings.embed_query("b"),
     ]
     assert embeddings.get_embedding_client() is fake_embeddings
+
+
+def test_local_client_is_reused_so_the_model_loads_once(settings):
+    settings.EMBEDDING_PROVIDER = "local"
+    assert get_embedding_client() is get_embedding_client()

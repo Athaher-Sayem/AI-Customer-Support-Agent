@@ -1,4 +1,6 @@
 from dataclasses import dataclass
+from functools import reduce
+from operator import or_
 
 from django.conf import settings
 from django.contrib.postgres.search import SearchQuery, SearchRank, SearchVector
@@ -11,6 +13,17 @@ from .models import Chunk
 RRF_K = 60
 VECTOR_CANDIDATES = 20
 KEYWORD_CANDIDATES = 20
+MAX_KEYWORDS = 30
+# Words that appear in most questions and say nothing about the topic.
+STOP_WORDS = frozenset("""
+    a an and any are at be can could did do does for from get give have how i if in is it me my of
+    on or our should so some that the their there they this to us was we what when where which who
+    will with would you your
+    আছে আমরা আমাকে আমার আমি আর আপনাদের আপনার এই এখন এটা ও কখন কত করা করতে কবে কি কী কীভাবে
+    কোথায় কোন চাই জন্য থেকে দিন না পারব পারি যাবে লাগবে লাগে হবে
+    ache ami amar amake apnader ar ei ekhon eta hobe jabe jonno kobe koto kothay ki kivabe kon
+    korbo kora korte lage lagbe parbo pari theke
+    """.split())
 
 
 @dataclass(frozen=True)
@@ -38,10 +51,14 @@ def vector_search(business, query_embedding, *, limit: int = VECTOR_CANDIDATES):
 
 
 def keyword_search(business, query: str, *, limit: int = KEYWORD_CANDIDATES):
-    cleaned = (query or "").strip()
-    if not cleaned:
+    words = [word.strip("?!.,;:।\"'()").lower() for word in (query or "").split()]
+    words = [word for word in words if word and word not in STOP_WORDS][:MAX_KEYWORDS]
+    if not words:
         return []
-    search_query = SearchQuery(cleaned, config="simple", search_type="plain")
+    # Any word may match. A whole question almost never appears word for word in a passage.
+    search_query = reduce(
+        or_, (SearchQuery(word, config="simple", search_type="plain") for word in words)
+    )
     search_vector = SearchVector("text", config="simple")
     return list(
         Chunk.objects.for_business(business)

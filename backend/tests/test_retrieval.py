@@ -169,3 +169,14 @@ def test_vector_search_ignores_null_embeddings(business, source, document):
     make_chunk(business, source, document, "no embedding", embedding=None)
     Chunk.objects.filter(text="no embedding").update(embedding=None)
     assert vector_search(business, vec(0)) == []
+
+
+def test_keyword_search_matches_a_whole_question(business, source, document):
+    make = lambda text, title: Chunk.objects.create(  # noqa: E731
+        business=business, source=source, document=document, text=text, source_title=title
+    )
+    warranty = make("Electronics carry a 6 month warranty.", "Warranty")
+    make("Our support team answers from 9 am.", "Hours")
+    hits = keyword_search(business, "What is the warranty on the smart watch?")
+    assert hits == [warranty]
+    assert keyword_search(business, "what is it?") == []
