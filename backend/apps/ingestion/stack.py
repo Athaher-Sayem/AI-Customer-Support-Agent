@@ -22,6 +22,11 @@ def _read_small(path: Path, limit: int = 262_144) -> str:
         return ""
 
 
+def _is_real_file(path: Path) -> bool:
+    """Ignore symlinks: a cloned repository must not point detection at other files."""
+    return path.is_file() and not path.is_symlink()
+
+
 def detect_stack(repo_dir: str | Path) -> StackReport:
     root = Path(repo_dir)
     evidence: list[str] = []
@@ -35,8 +40,8 @@ def detect_stack(repo_dir: str | Path) -> StackReport:
 
     requirements = find_any("requirements*.txt") + find_any("pyproject.toml")
     requirement_text = " ".join(_read_small(path).lower() for path in requirements)
-    if (root / "manage.py").is_file() or "django" in requirement_text:
-        if (root / "manage.py").is_file():
+    if _is_real_file(root / "manage.py") or "django" in requirement_text:
+        if _is_real_file(root / "manage.py"):
             evidence.append("manage.py")
         if "django" in requirement_text and requirements:
             evidence.append("requirements: django")
@@ -63,7 +68,7 @@ def detect_stack(repo_dir: str | Path) -> StackReport:
         provider_match = re.search(r"provider\s*=\s*\"(\w+)\"", prisma_text)
         db_engine = provider_match.group(1) if provider_match else None
         deps: dict = {}
-        if package_json.is_file():
+        if _is_real_file(package_json):
             evidence.append("package.json")
             try:
                 deps = json.loads(_read_small(package_json) or "{}")
@@ -89,7 +94,7 @@ def detect_stack(repo_dir: str | Path) -> StackReport:
             evidence=evidence,
         )
 
-    if package_json.is_file():
+    if _is_real_file(package_json):
         try:
             deps = json.loads(_read_small(package_json) or "{}")
         except ValueError:
@@ -119,7 +124,7 @@ def detect_stack(repo_dir: str | Path) -> StackReport:
                 )
 
     composer = root / "composer.json"
-    if composer.is_file() and (root / "artisan").is_file():
+    if _is_real_file(composer) and _is_real_file(root / "artisan"):
         evidence.extend(["composer.json", "artisan"])
         composer_text = _read_small(composer).lower()
         db_config = _read_small(root / "config" / "database.php").lower()
@@ -132,7 +137,7 @@ def detect_stack(repo_dir: str | Path) -> StackReport:
         )
 
     gemfile = root / "Gemfile"
-    if gemfile.is_file() and (root / "config" / "application.rb").is_file():
+    if _is_real_file(gemfile) and _is_real_file(root / "config" / "application.rb"):
         evidence.extend(["Gemfile", "config/application.rb"])
         gem_text = _read_small(gemfile).lower()
         return StackReport(
@@ -144,7 +149,7 @@ def detect_stack(repo_dir: str | Path) -> StackReport:
         )
 
     for build_file in ["pom.xml", "build.gradle", "build.gradle.kts"]:
-        if (root / build_file).is_file():
+        if _is_real_file(root / build_file):
             evidence.append(build_file)
             text = _read_small(root / build_file).lower()
             engine = "postgresql" if "postgres" in text else ("mysql" if "mysql" in text else None)
