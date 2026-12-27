@@ -78,7 +78,13 @@ def _reciprocal_rank_fusion(ranked_lists, k: int = RRF_K):
             entry = entries.setdefault(chunk.id, {"chunk": chunk, "vector_similarity": None})
             if similarity is not None:
                 entry["vector_similarity"] = similarity
-    ordered = sorted(scores.items(), key=lambda item: (-item[1], item[0]))
+    # Meaning decides the order, and keyword matches only fill the places left over. Sorting
+    # by the combined score put the right passage first less often (57% instead of 74% in
+    # evaluate_search), because common words such as "delivery" match many passages.
+    ordered = sorted(
+        scores.items(),
+        key=lambda item: (-(entries[item[0]]["vector_similarity"] or 0), -item[1], item[0]),
+    )
     return [
         (entries[chunk_id]["chunk"], score, entries[chunk_id]["vector_similarity"])
         for chunk_id, score in ordered

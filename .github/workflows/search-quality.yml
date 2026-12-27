@@ -63,4 +63,4 @@ jobs:
       - name: Evaluate
         run: |
           set -o pipefail
-          python manage.py evaluate_search | tee -a "$GITHUB_STEP_SUMMARY"
+          python manage.py evaluate_search --min-top 0.9 | tee -a "$GITHUB_STEP_SUMMARY"
